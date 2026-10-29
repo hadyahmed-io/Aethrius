@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 228 35% 4%;     /* #07090F (void black) */
+    --foreground: 219 44% 94%;    /* #E8EDF7 (stone white) */
+    --card: 224 40% 10%;          /* #101625 (obsidian) */
+    --card-foreground: 219 44% 94%;
+    --popover: 224 40% 10%;
+    --popover-foreground: 219 44% 94%;
+    --primary: 40 58% 63%;        /* #D5B26C (ancient gold) */
+    --primary-foreground: 228 35% 4%;
+    --secondary: 224 25% 18%;     /* #2B2F3A (stone grey) */
+    --secondary-foreground: 219 44% 94%;
+    --muted: 224 25% 18%;
+    --muted-foreground: 216 14% 82%; /* #C9D0D9 (sand) */
+    --accent: 160 78% 54%;        /* #2EE6A6 (emerald) */
+    --accent-foreground: 228 35% 4%;
+    --destructive: 351 81% 38%;   /* #B0122A (crimson) */
+    --destructive-foreground: 219 44% 94%;
+    --border: 224 20% 20%;
+    --input: 224 20% 20%;
+    --ring: 40 58% 63%;
+    --radius: 0.75rem;
+    --sidebar-background: 228 35% 4%;
+    --sidebar-foreground: 219 44% 94%;
+    --sidebar-primary: 40 58% 63%;
+    --sidebar-primary-foreground: 228 35% 4%;
+    --sidebar-accent: 224 40% 10%;
+    --sidebar-accent-foreground: 219 44% 94%;
+    --sidebar-border: 224 20% 20%;
+    --sidebar-ring: 40 58% 63%;
+  }
+
+  .dark {
+    --background: 228 35% 4%;     /* #07090F (void black) */
+    --foreground: 219 44% 94%;    /* #E8EDF7 (stone white) */
+    --card: 224 40% 10%;          /* #101625 (obsidian) */
+    --card-foreground: 219 44% 94%;
+    --popover: 224 40% 10%;
+    --popover-foreground: 219 44% 94%;
+    --primary: 40 58% 63%;        /* #D5B26C (ancient gold) */
+    --primary-foreground: 228 35% 4%;
+    --secondary: 224 25% 18%;     /* #2B2F3A (stone grey) */
+    --secondary-foreground: 219 44% 94%;
+    --muted: 224 25% 18%;
+    --muted-foreground: 216 14% 82%;
+    --accent: 160 78% 54%;
+    --accent-foreground: 228 35% 4%;
+    --destructive: 351 81% 38%;
+    --destructive-foreground: 219 44% 94%;
+    --border: 224 20% 20%;
+    --input: 224 20% 20%;
+    --ring: 40 58% 63%;
+    --sidebar-background: 228 35% 4%;
+    --sidebar-foreground: 219 44% 94%;
+    --sidebar-primary: 40 58% 63%;
+    --sidebar-primary-foreground: 228 35% 4%;
+    --sidebar-accent: 224 40% 10%;
+    --sidebar-accent-foreground: 219 44% 94%;
+    --sidebar-border: 224 20% 20%;
+    --sidebar-ring: 40 58% 63%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html, body {
+    background-color: #07090F;
+    color: #E8EDF7;
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+}

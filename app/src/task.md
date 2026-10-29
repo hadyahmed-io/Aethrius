@@ -1,0 +1,24 @@
+# Aetherius Part IV Immersive Systems checklist
+
+- [x] **System 01 & 02: Living Narrative & Realm Engines**
+  - [x] Update `REALM_PALETTES` in `ParticleCanvas.tsx` to use the 5 official realms: `black-archive`, `celestial-sea`, `divine-observatory`, `hollow-realm`, `forbidden-sector`
+  - [x] Implement narrative variable syncing and reactive body classes for the 5 realms in `ParticleCanvas.tsx`
+  - [x] Update `Genres.tsx` to match the 5 realms and dispatch proper transition events
+- [x] **System 03: Memory Engine**
+  - [x] Create `app/src/lib/memoryEngine.ts` to log visited realms, reading time, and stories
+  - [x] Add visual feedback (glow/auras) for previously visited items in `Showcase.tsx` and `Library.tsx`
+- [x] **System 04 & 07: Atmosphere & Echo Engines**
+  - [x] Update `Reader.tsx` to sync active paragraph states to global variables and handle custom canvas particle bursts upon saga completion
+  - [x] Add CSS definitions in `index.css` for fog, light layers, text breathing, and active filters
+  - [x] Implement runic engraving seals for bookmarks
+- [x] **System 05: The Archivist Engine**
+  - [x] Refactor `CosmicArchivist.tsx` responses to be guiding, ancient, wise, and curious
+  - [x] Refine visual drawers to blend with low-opacity dark void aesthetics
+- [x] **System 06, 08 & 09: Cosmic Time, Whispers & Secrets**
+  - [x] Create `CosmicTime.tsx` component to handle morning, zenith, twilight, night, and anomalies
+  - [x] Add hidden runes in margins/footers that unlock content and play sound chimes
+  - [x] Display subtle invitations and whispers in the Oracle recommendations
+- [x] **System 10: Presence Engine**
+  - [x] Apply slow transitions, breathing animations, and subtle imperfections in the UI
+- [x] **Verification & Validation**
+  - [x] Run production checks to ensure zero build errors
