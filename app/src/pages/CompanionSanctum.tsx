@@ -231,13 +231,36 @@ export default function CompanionSanctum() {
     playBirdSound()
 
     try {
-      await companionApi.recordActivity({
-        companionId: companion.id,
-        type,
-        description: desc,
-        affinityGained: exp,
+      if (companion.id && companion.id !== 'dev-comp') {
+        await companionApi.recordActivity({
+          companionId: companion.id,
+          type,
+          description: desc,
+          affinityGained: exp,
+        })
+        await loadCompanion()
+      } else {
+        throw new Error('offline')
+      }
+    } catch {
+      setCompanion((prev) => {
+        if (!prev) return prev
+        const newExp = (prev.experience || 0) + exp
+        const newMem = {
+          id: `m-${Date.now()}`,
+          type: type as any,
+          title: `Bond Ritual: ${type}`,
+          summary: desc,
+          sentiment: 'REVERENT',
+          createdAt: new Date().toISOString(),
+        }
+        return {
+          ...prev,
+          experience: newExp,
+          affinityLevel: Math.min(6, Math.floor(newExp / 100) + 1),
+          memories: [newMem, ...(prev.memories || [])],
+        }
       })
-      await loadCompanion()
     } finally {
       setTimeout(() => setActiveActivity(null), 1200)
     }

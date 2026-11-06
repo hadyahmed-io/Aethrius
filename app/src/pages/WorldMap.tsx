@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react'
-import { BookOpen, Star, ArrowRight, Sparkles, Compass } from 'lucide-react'
-import { useStoryPortal } from '../components/ui/StoryPortalTransition'
-import { useNavigate, Link } from 'react-router'
+import { BookOpen, Star, Sparkles, Compass } from 'lucide-react'
+import { Link } from 'react-router'
 import SacredSectionHeader from '../components/SacredSectionHeader'
 import NavigationHeader from '../components/NavigationHeader'
 import { worldApi, novelApi, type Novel, type World } from '../lib/api'
+import { CANONICAL_BOOKS } from '../lib/canonicalData'
 
 interface Realm {
   id: string
@@ -95,9 +95,7 @@ const DEFAULT_REALMS: Realm[] = [
 export default function WorldMap() {
   const [realms, setRealms] = useState<Realm[]>(DEFAULT_REALMS)
   const [selectedRealm, setSelectedRealm] = useState<Realm>(DEFAULT_REALMS[0])
-  const [allNovels, setAllNovels] = useState<Novel[]>([])
-  const { triggerTransition } = useStoryPortal()
-  const navigate = useNavigate()
+  const [allNovels, setAllNovels] = useState<Novel[]>(CANONICAL_BOOKS)
 
   useEffect(() => {
     let active = true
@@ -106,8 +104,10 @@ export default function WorldMap() {
       novelApi.list({ limit: 50 }),
     ]).then(([worldRes, novelRes]) => {
       if (!active) return
-      if (novelRes.data?.novels) {
+      if (novelRes.data?.novels && novelRes.data.novels.length > 0) {
         setAllNovels(novelRes.data.novels)
+      } else {
+        setAllNovels(CANONICAL_BOOKS)
       }
       if (worldRes.data?.worlds && worldRes.data.worlds.length > 0) {
         const merged = [...DEFAULT_REALMS]
@@ -124,6 +124,8 @@ export default function WorldMap() {
         setRealms(merged)
         setSelectedRealm(merged[0])
       }
+    }).catch(() => {
+      if (active) setAllNovels(CANONICAL_BOOKS)
     })
     return () => {
       active = false
@@ -138,12 +140,6 @@ export default function WorldMap() {
 
   const handleRealmSelect = (realm: Realm) => {
     setSelectedRealm(realm)
-  }
-
-  const enterRealmLibrary = () => {
-    triggerTransition(() => {
-      navigate(`/library?genre=${encodeURIComponent(selectedRealm.genre)}`)
-    })
   }
 
   return (
@@ -248,15 +244,6 @@ export default function WorldMap() {
                 </div>
               </div>
             </div>
-
-            <button
-              onClick={enterRealmLibrary}
-              className="mt-6 w-full py-3.5 px-5 rounded-xl bg-[#C8A24A] text-[#070709] hover:bg-[#d8b45c] font-mono text-xs uppercase tracking-widest font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer group"
-            >
-              <BookOpen size={14} />
-              <span>Filter Library by {selectedRealm.genre}</span>
-              <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
-            </button>
           </div>
 
           {/* Right Panel: Interactive SVG + Cartography Canvas */}

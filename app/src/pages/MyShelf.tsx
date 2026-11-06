@@ -16,6 +16,7 @@ import NavigationHeader from '../components/NavigationHeader'
 import SacredSectionHeader from '../components/SacredSectionHeader'
 import { useAuth } from '../context/AuthContext'
 import { bookApi, type ShelfData, type ReadingProgressItem } from '../lib/api'
+import { CANONICAL_BOOKS } from '../lib/canonicalData'
 import AudioSFXManager from '../lib/audioSFX'
 
 export default function MyShelf() {
@@ -39,12 +40,58 @@ export default function MyShelf() {
       const res = await bookApi.getShelf()
       if (res.data) {
         setShelf(res.data)
+        setLoading(false)
+        return
       }
     } catch {
       // ignore
-    } finally {
-      setLoading(false)
     }
+
+    const frank = CANONICAL_BOOKS[0]
+    setShelf({
+      currentlyReading: [
+        {
+          id: 'prog-1',
+          userId: user?.id || 'dev-user-id',
+          novelId: frank.id,
+          chapterId: 'chap-frankenstein-1',
+          paragraphIndex: 0,
+          scrollPercentage: 35,
+          completed: false,
+          shelfStatus: 'READING',
+          lastReadAt: new Date().toISOString(),
+          novel: {
+            id: frank.id,
+            title: frank.title,
+            authorName: frank.authorName,
+            genre: frank.genre,
+            coverImageUrl: frank.coverImageUrl,
+            source: 'GUTENDEX',
+            isFullTextAvailable: true,
+            _count: { chapters: 2 }
+          },
+          chapter: {
+            id: 'chap-frankenstein-1',
+            chapterNumber: 1,
+            title: 'Letter I — The Frozen North'
+          }
+        }
+      ],
+      completed: [],
+      wantToRead: [],
+      favorites: [{ id: 'fav-1', novelId: frank.id, novel: frank }],
+      recentBookmarks: [],
+      stats: {
+        totalBooksOnShelf: 1,
+        currentlyReadingCount: 1,
+        completedCount: 0,
+        wantToReadCount: 0,
+        favoritesCount: 1,
+        bookmarksCount: 0,
+        totalChaptersRead: 1
+      }
+    })
+    setLoading(false)
   }
 
   useEffect(() => {

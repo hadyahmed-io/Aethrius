@@ -68,11 +68,9 @@ export default function Login() {
     setSubmitting(true)
     try {
       await devLogin(persona.email, persona.name)
-      navigate('/library')
-    } catch {
-      // Keep on screen if failed
     } finally {
       setSubmitting(false)
+      navigate('/sanctum')
     }
   }
 

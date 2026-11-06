@@ -89,20 +89,26 @@ export default function Footer() {
       <div className="relative z-10 py-16 sm:py-24 lg:py-40 px-4 sm:px-6 text-center">
         <div className="max-w-[800px] mx-auto">
           <h2
-            className="footer-animate opacity-0 font-display text-[clamp(36px,5vw,72px)] uppercase tracking-[0.03em] leading-[1.0] text-stone-white"
+            className="footer-animate font-display text-[clamp(36px,5vw,72px)] uppercase tracking-[0.03em] leading-[1.0] text-stone-white"
             style={{ textShadow: '0 0 60px rgba(200, 162, 74, 0.3)' }}
           >
             {splitChars('STEP INTO THE INFINITE')}
           </h2>
-          <p className="footer-animate opacity-0 mt-4 sm:mt-6 font-body text-[16px] sm:text-[18px] lg:text-[20px] font-light text-sand max-w-[480px] mx-auto">
+          <p className="footer-animate mt-4 sm:mt-6 font-body text-[16px] sm:text-[18px] lg:text-[20px] font-light text-sand max-w-[480px] mx-auto">
             Your universe awaits. Every choice echoes through eternity.
           </p>
-          <div className="footer-animate opacity-0 mt-10">
-            <ArcaneButton variant="primary" magical large onClick={() => navigate('/library')}>
+          <div className="footer-animate mt-10">
+            <ArcaneButton
+              variant="primary"
+              magical
+              large
+              onClick={() => navigate('/sanctum')}
+              className="cursor-pointer"
+            >
               Begin Your Journey
             </ArcaneButton>
           </div>
-          <div className="footer-animate opacity-0 mt-5">
+          <div className="footer-animate mt-5">
             <button
               onClick={() => navigate('/world-map')}
               className="font-body text-[15px] text-sand hover:text-stone-white transition-colors duration-300 relative group cursor-pointer"

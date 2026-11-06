@@ -27,6 +27,7 @@ import CompanionSpark from '../components/CompanionSpark'
 import CompanionReadingWidget from '../components/CompanionReadingWidget'
 import ArcaneButton from '../components/ArcaneButton'
 import { chapterApi, bookApi, type Chapter, type BookmarkItem } from '../lib/api'
+import { findFallbackChapter } from '../lib/canonicalData'
 import { useAuth } from '../context/AuthContext'
 import {
   ProceduralSoundscapeEngine,
@@ -286,13 +287,17 @@ export default function Reader() {
       const res = await chapterApi.getById(chapterId)
       if (!active) return
 
-      if (res.error || !res.data) {
+      let data = res.data
+      if (res.error || !data) {
+        data = findFallbackChapter(chapterId) || null
+      }
+
+      if (!data) {
         setError(res.error || 'Could not load this chapter from the archive.')
         setLoading(false)
         return
       }
 
-      const data = res.data
       setChapter(data)
       setBookmarks(data.chapterBookmarks || [])
 

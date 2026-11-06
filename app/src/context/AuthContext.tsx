@@ -44,11 +44,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshSession = useCallback(async () => {
     setIsLoading(true)
-    try {
-      // Remove any legacy localStorage tokens so sessions rely strictly on HttpOnly cookies
-      localStorage.removeItem('auth_token')
-      localStorage.removeItem('auth_user')
+    const savedPersona = localStorage.getItem('aetherius_active_persona')
+    if (savedPersona) {
+      try {
+        const parsed = JSON.parse(savedPersona)
+        setUser(parsed)
+      } catch {
+        // ignore
+      }
+    }
 
+    try {
       const [configRes, meRes] = await Promise.all([authApi.getConfig(), authApi.me()])
 
       if (configRes.data) {
@@ -60,25 +66,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setMemoryCsrfToken(meRes.data.csrfToken)
         }
         setUser(meRes.data.user)
-      } else {
-        // Auto-seed default archivist persona for portfolio visitors
-        try {
-          const devRes = await authApi.devLogin({
-            email: 'veilmaster@aetherius.io',
-            name: 'Eldrin the Astral Seeker',
-          })
-          if (devRes.data?.user) {
-            if (devRes.data.csrfToken) setMemoryCsrfToken(devRes.data.csrfToken)
-            setUser(devRes.data.user)
-          } else {
-            setUser(null)
-          }
-        } catch {
-          setUser(null)
+        localStorage.setItem('aetherius_active_persona', JSON.stringify(meRes.data.user))
+      } else if (!savedPersona) {
+        // Auto-seed default persona
+        const defaultUser: User = {
+          id: 'dev-user-id',
+          email: 'veilmaster@aetherius.io',
+          name: 'Eldrin the Astral Seeker',
+          avatarUrl: '/assets/raven-epic.jpg',
+          subscriptionTier: 'ARCHITECT',
+          tokenBalance: 500,
         }
+        setUser(defaultUser)
+        localStorage.setItem('aetherius_active_persona', JSON.stringify(defaultUser))
       }
     } catch {
-      setUser(null)
+      // Backend offline fallback
+      if (!savedPersona) {
+        const defaultUser: User = {
+          id: 'dev-user-id',
+          email: 'veilmaster@aetherius.io',
+          name: 'Eldrin the Astral Seeker',
+          avatarUrl: '/assets/raven-epic.jpg',
+          subscriptionTier: 'ARCHITECT',
+          tokenBalance: 500,
+        }
+        setUser(defaultUser)
+        localStorage.setItem('aetherius_active_persona', JSON.stringify(defaultUser))
+      }
     } finally {
       setIsLoading(false)
     }
@@ -99,6 +114,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setMemoryCsrfToken(res.data.csrfToken)
       }
       setUser(res.data.user)
+      localStorage.setItem('aetherius_active_persona', JSON.stringify(res.data.user))
     } finally {
       setIsLoading(false)
     }
@@ -115,6 +131,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setMemoryCsrfToken(res.data.csrfToken)
       }
       setUser(res.data.user)
+      localStorage.setItem('aetherius_active_persona', JSON.stringify(res.data.user))
     } finally {
       setIsLoading(false)
     }
@@ -124,16 +141,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoading(true)
     try {
       const res = await authApi.devLogin({ email, name })
-      if (res.error || !res.data?.success || !res.data?.user) {
-        throw new Error(res.error || 'Development sign-in failed.')
+      if (res.data?.user) {
+        if (res.data.csrfToken) {
+          setMemoryCsrfToken(res.data.csrfToken)
+        }
+        setUser(res.data.user)
+        localStorage.setItem('aetherius_active_persona', JSON.stringify(res.data.user))
+        setIsLoading(false)
+        return
       }
-      if (res.data.csrfToken) {
-        setMemoryCsrfToken(res.data.csrfToken)
-      }
-      setUser(res.data.user)
-    } finally {
-      setIsLoading(false)
+    } catch {
+      // Backend is offline: fallback to client persona
     }
+
+    const fallbackUser: User = {
+      id: `user-${email.replace(/[^a-zA-Z0-9]/g, '_')}`,
+      email,
+      name: name || 'Archivist Persona',
+      avatarUrl: '/assets/raven-epic.jpg',
+      subscriptionTier: 'ARCHITECT',
+      tokenBalance: 500,
+    }
+    setUser(fallbackUser)
+    localStorage.setItem('aetherius_active_persona', JSON.stringify(fallbackUser))
+    setIsLoading(false)
   }
 
   const updateUserSettings = async (data: { name?: string; settings?: Record<string, any> }) => {
@@ -149,6 +180,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       setMemoryCsrfToken(null)
       setUser(null)
+      localStorage.removeItem('aetherius_active_persona')
     }
   }
 

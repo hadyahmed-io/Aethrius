@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router'
 import NavigationHeader from '../components/NavigationHeader'
 import PageReveal from '../components/ui/PageReveal'
 import { novelApi, bookApi, shelfApi, type Novel, type Chapter } from '../lib/api'
+import { findFallbackNovel } from '../lib/canonicalData'
 import { useAuth } from '../context/AuthContext'
 import {
   BookOpen,
@@ -68,13 +69,17 @@ export default function NovelDetails() {
       setError(null)
       const res = await novelApi.getById(id)
       if (!active) return
-      if (res.error || !res.data) {
+
+      let loadedNovel = res.data
+      if (res.error || !loadedNovel) {
+        loadedNovel = findFallbackNovel(id) || null
+      }
+
+      if (!loadedNovel) {
         setError(res.error || 'This volume could not be retrieved from the archive.')
         setLoading(false)
         return
       }
-
-      const loadedNovel = res.data
       setNovel(loadedNovel)
       if (loadedNovel.userProgress?.shelfStatus) {
         setShelfStatus(loadedNovel.userProgress.shelfStatus)
