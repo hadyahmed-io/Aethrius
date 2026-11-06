@@ -4,7 +4,7 @@
   "private": true,
   "description": "AETHERIUS — The Infinite Living Archive | Premium Digital Reading Platform, Public-Domain Literature Archive & Virtual Companion Ecosystem",
   "author": "Hady Ahmed (https://github.com/hadyahmed-io)",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "install:all": "npm --prefix server install && npm --prefix app install",
     "dev:server": "npm --prefix server run dev",

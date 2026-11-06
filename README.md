@@ -2,7 +2,7 @@
 
 > **"Living Worlds, Not Static Texts."**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-C8A24A.svg)](#17-license)
+[![License: Portfolio Evaluation](https://img.shields.io/badge/License-Portfolio%20Evaluation-C8A24A.svg)](#18-license)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6.svg)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-19-61DAFB.svg)](https://react.dev/)
 [![Express](https://img.shields.io/badge/Express-5.1-0B0D14.svg)](https://expressjs.com/)
@@ -435,6 +435,10 @@ npm --prefix app run build
 
 ---
 
-## 18. License
+## 18. License & Terms of Use
 
-This project is licensed under the **MIT License**.
+Copyright © 2026 **Hady Ahmed**. All Rights Reserved.
+
+This project is licensed under a custom **Personal Portfolio & Source-Available Evaluation License** (see [LICENSE](LICENSE)):
+- **Permitted:** Downloading, viewing, running locally, inspecting, and reviewing for personal portfolio and code evaluation purposes.
+- **Strictly Prohibited:** Selling, leasing, monetizing, sublicensing, or redistributing/republishing this software, its assets, or derivative works under any other name, brand, or entity.
