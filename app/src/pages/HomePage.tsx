@@ -4,7 +4,7 @@ import Philosophy from '../sections/Philosophy'
 import Genres from '../sections/Genres'
 import Showcase from '../sections/Showcase'
 import Worlds from '../sections/Worlds'
-import AIVision from '../sections/AIVision'
+import Pillars from '../sections/Pillars'
 import Oracle from '../sections/Oracle'
 import HallOfLegends from '../sections/HallOfLegends'
 import Footer from '../sections/Footer'
@@ -23,7 +23,7 @@ export default function HomePage() {
         <Genres />
         <Showcase />
         <Worlds />
-        <AIVision />
+        <Pillars />
         <Oracle />
         <HallOfLegends />
         <Footer />

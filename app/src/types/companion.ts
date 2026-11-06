@@ -59,12 +59,3 @@ export interface SpeciesConfig {
   particles: ParticlePreset;
   icon: string;
 }
-
-export interface Companion3DProps {
-  species: CompanionSpecies;
-  animationState?: AnimationState;
-  size?: number;
-  showParticles?: boolean;
-  className?: string;
-  style?: React.CSSProperties;
-}

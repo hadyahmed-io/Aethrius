@@ -1,162 +1,154 @@
-import { useRef } from 'react'
-import { gsap, useGSAP } from '../hooks/useGSAP'
-import SacredSectionHeader from '../components/SacredSectionHeader'
-import ArcaneButton from '../components/ArcaneButton'
-import StoryArtifact from '../components/ui/StoryArtifact'
-
-const STATS = [
-  { value: 12847, label: 'NOVELS PUBLISHED', color: '#2EE6A6' },
-  { value: 3.2, label: 'CHAPTERS WRITTEN', suffix: 'M', color: '#4CC9F0' },
-  { value: 892, label: 'ACTIVE READERS', suffix: 'K', color: '#7A3DF0' },
-  { value: 156, label: 'GENRES EXPLORED', color: '#C8A24A' },
-]
-
-const WORLDS = [
-  {
-    name: 'The Shattered Veil',
-    genre: 'Dark Fantasy',
-    creator: '@veilmaster',
-    desc: 'A silent vigil over the blackened gothic fortress where the barrier between mortality and darkness has fractured.',
-    stats: { views: '12.4K', likes: '3.2K', chars: '892' },
-    image: '/assets/knight-gothic-fortress.png',
-    accent: '#8B6CFF',
-  },
-  {
-    name: 'Citadel of the Moonlit Knight',
-    genre: 'Dark Fantasy',
-    creator: '@loremistress',
-    desc: 'A solitary champion stands before the ruined citadel bathed in cold lunar luminescence, guarding forgotten thrones.',
-    stats: { views: '8.7K', likes: '2.1K', chars: '567' },
-    image: '/assets/moonlit-ruined-citadel.png',
-    accent: '#D5B26C',
-  },
-  {
-    name: 'The Blood Moon Domain',
-    genre: 'Dark Fantasy',
-    creator: '@bloodsworn',
-    desc: 'Under a bruised crimson eclipse, an armored wanderer treads across forsaken lands where shadows hunt the living.',
-    stats: { views: '9.2K', likes: '2.7K', chars: '678' },
-    image: '/assets/warrior-blood-moon.png',
-    accent: '#B0122A',
-  },
-  {
-    name: "The Shadow Lord's Abyss",
-    genre: 'Dark Fantasy',
-    creator: '@deepdiver',
-    desc: 'The final confrontation in the sunken catacombs as a lone knight draws steel against the towering primordial sovereign.',
-    stats: { views: '6.3K', likes: '1.8K', chars: '423' },
-    image: '/assets/knight-shadow-lord.png',
-    accent: '#4CC9F0',
-  },
-  {
-    name: 'Ashes of the Crimson Moon',
-    genre: 'Dark Fantasy',
-    creator: '@lastscribe',
-    desc: 'Desolate ruins and scorched monuments beneath the eternal bleeding moon, where ancient vows refuse to die.',
-    stats: { views: '5.1K', likes: '1.4K', chars: '312' },
-    image: '/assets/warrior-blood-moon-alt.png',
-    accent: '#E06C75',
-  },
-  {
-    name: 'The Dominion of Death',
-    genre: 'Dark Fantasy',
-    creator: '@soulweaver',
-    desc: 'The pale sovereign of eternal rest watching over the silent archives of fallen realms where time itself has dissolved.',
-    stats: { views: '15.8K', likes: '4.9K', chars: '999' },
-    image: '/assets/death.png',
-    accent: '#A0AEC0',
-  },
-]
-
-export default function Worlds() {
-  const ref = useRef<HTMLElement>(null)
-
-  useGSAP(() => {
-    if (!ref.current) return
-
-    // Animate stats
-    const statEls = ref.current.querySelectorAll('.stat-value')
-    statEls.forEach((el, i) => {
-      const target = parseFloat(el.getAttribute('data-value') || '0')
-      const isDecimal = target % 1 !== 0
-      const obj = { val: 0 }
-      gsap.to(obj, {
-        val: target,
-        duration: 1.5,
-        delay: i * 0.2,
-        ease: 'power2.out',
-        scrollTrigger: { trigger: el, start: 'top 85%' },
-        onUpdate: () => {
-          el.textContent = isDecimal ? obj.val.toFixed(1) : Math.floor(obj.val).toLocaleString()
-        },
-      })
-    })
-
-    // Animate cards
-    const cards = ref.current.querySelectorAll('.world-card')
-    gsap.fromTo(
-      cards,
-      { opacity: 0, y: 40, scale: 0.96 },
-      {
-        opacity: 1, y: 0, scale: 1, duration: 0.8, stagger: 0.15, ease: 'power3.out',
-        scrollTrigger: { trigger: ref.current.querySelector('.worlds-grid'), start: 'top 85%' },
-      }
-    )
-  }, [])
-
-  return (
-    <section id="worlds" ref={ref} className="relative w-full py-24 lg:py-32">
-      <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, rgba(78, 200, 255, 0.04), rgba(122, 61, 240, 0.04))' }} />
-
-      <div className="relative z-10 max-w-[1440px] mx-auto px-6 lg:px-12">
-        <SacredSectionHeader
-          eyebrow="[ 008 ] — CITADEL"
-          title="Community Novels"
-          subtitle="Universes built by dreamers, explorers, and storytellers"
-        />
-
-        {/* Stats Bar */}
-        <div className="flex flex-wrap justify-center gap-4 sm:gap-8 lg:gap-16 mt-8 mb-16">
-          {STATS.map((stat) => (
-            <div key={stat.label} className="text-center">
-              <div className="flex items-baseline justify-center gap-0.5">
-                <span
-                  className="stat-value font-display text-[24px] sm:text-[30px] lg:text-[36px] font-normal"
-                  style={{ color: stat.color }}
-                  data-value={stat.value}
-                >
-                  0
-                </span>
-                {stat.suffix && (
-                  <span className="font-display text-[20px]" style={{ color: stat.color }}>
-                    {stat.suffix}
-                  </span>
-                )}
-              </div>
-              <span className="font-mono text-[12px] uppercase tracking-[0.08em] text-sand mt-2 block">
-                {stat.label}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        {/* Worlds Grid */}
-        <div className="worlds-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {WORLDS.map((world) => (
-            <div key={world.name} className="world-card opacity-0">
-              <StoryArtifact {...world} />
-            </div>
-          ))}
-        </div>
-
-
-
-        <div className="mt-20 text-center">
-          <ArcaneButton variant="secondary" large>
-            Explore All Worlds →
-          </ArcaneButton>
-        </div>
-      </div>
-    </section>
-  )
-}
+import { useRef, useState, useEffect } from 'react'
+import { useNavigate } from 'react-router'
+import { gsap, useGSAP } from '../hooks/useGSAP'
+import SacredSectionHeader from '../components/SacredSectionHeader'
+import ArcaneButton from '../components/ArcaneButton'
+import StoryArtifact from '../components/ui/StoryArtifact'
+import { worldApi, novelApi, type WorldStats, type Novel } from '../lib/api'
+
+const ACCENTS = ['#C8A24A', '#B0122A', '#2EE6A6', '#4CC9F0', '#8B6CFF', '#E2D9C8']
+
+export default function Worlds() {
+  const ref = useRef<HTMLElement>(null)
+  const navigate = useNavigate()
+  const [stats, setStats] = useState<WorldStats>({
+    totalWorlds: 3,
+    totalCharacters: 5,
+    totalBooks: 15,
+    totalReadableBooks: 11,
+    totalChapters: 145,
+    totalGenres: 5,
+  })
+  const [novels, setNovels] = useState<Novel[]>([])
+
+  useEffect(() => {
+    let active = true
+    worldApi
+      .getStats()
+      .then((res) => {
+        if (active && res.data) setStats(res.data)
+      })
+      .catch(() => {})
+
+    novelApi
+      .list({ limit: 6, sort: 'recent' })
+      .then((res) => {
+        if (active && res.data?.novels) setNovels(res.data.novels.slice(0, 6))
+      })
+      .catch(() => {})
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  useGSAP(() => {
+    if (!ref.current) return
+    const cards = ref.current.querySelectorAll('.world-card')
+    if (cards.length === 0) return
+    gsap.fromTo(
+      cards,
+      { opacity: 0, y: 30 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.7,
+        stagger: 0.12,
+        ease: 'power3.out',
+        scrollTrigger: { trigger: ref.current, start: 'top 80%' },
+      }
+    )
+  }, [novels.length])
+
+  const liveMetrics = [
+    { value: stats.totalBooks, label: 'ARCHIVED VOLUMES', color: '#C8A24A' },
+    { value: stats.totalReadableBooks, label: 'FULL-TEXT EDITIONS', color: '#2EE6A6' },
+    { value: stats.totalChapters, label: 'PERSISTED CHAPTERS', color: '#4CC9F0' },
+    { value: stats.totalWorlds, label: 'LIVING REALMS', color: '#B0122A' },
+  ]
+
+  return (
+    <section id="worlds" ref={ref} className="relative w-full py-24 lg:py-32">
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'linear-gradient(135deg, rgba(200, 162, 74, 0.03), rgba(11, 13, 20, 0.6))',
+        }}
+      />
+
+      <div className="relative z-10 max-w-[1440px] mx-auto px-6 lg:px-12">
+        <SacredSectionHeader
+          eyebrow="[ 008 ] — VERIFIED ARCHIVE TELEMETRY"
+          title="The Living Library & Realms"
+          subtitle="Live statistics and indexed literary works persisted inside the Aetherius database."
+        />
+
+        {/* Honest Database Metrics Bar */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 max-w-4xl mx-auto mt-10 mb-16">
+          {liveMetrics.map((stat) => (
+            <div
+              key={stat.label}
+              className="p-6 rounded-2xl border border-white/10 bg-[#0B0D14]/85 text-center shadow-lg"
+            >
+              <span
+                className="font-display text-3xl sm:text-4xl block"
+                style={{ color: stat.color }}
+              >
+                {stat.value.toLocaleString()}
+              </span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#9C9384] mt-2 block">
+                {stat.label}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        {/* Real Books Grid */}
+        <div className="worlds-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {novels.map((novel, idx) => (
+            <div
+              key={novel.id}
+              onClick={() => navigate(`/novel/${novel.id}`)}
+              className="world-card cursor-pointer"
+            >
+              <StoryArtifact
+                name={novel.title}
+                genre={novel.genre}
+                creator={novel.authorName || novel.author?.name || 'Archivist'}
+                desc={novel.synopsis}
+                image={novel.coverImageUrl || '/assets/dark-fantasy/cover-1.jpg'}
+                accent={ACCENTS[idx % ACCENTS.length]}
+                stats={{
+                  views: novel.views.toLocaleString(),
+                  likes: novel.likes.toLocaleString(),
+                  chars: novel.isFullTextAvailable
+                    ? `${novel._count?.chapters || 1} Ch.`
+                    : 'Catalog',
+                }}
+              />
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-16 flex flex-wrap items-center justify-center gap-4">
+          <ArcaneButton
+            variant="primary"
+            large
+            magical
+            onClick={() => navigate('/library')}
+          >
+            Browse Complete Archive →
+          </ArcaneButton>
+          <ArcaneButton
+            variant="secondary"
+            large
+            onClick={() => navigate('/world-map')}
+          >
+            Explore Eternal Sea Map →
+          </ArcaneButton>
+        </div>
+      </div>
+    </section>
+  )
+}

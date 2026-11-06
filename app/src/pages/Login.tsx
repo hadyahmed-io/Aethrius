@@ -1,159 +1,229 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { useGoogleLogin } from '@react-oauth/google'
 import { useAuth } from '../context/AuthContext'
-import { ArrowLeft, Mail, Lock, Chrome } from 'lucide-react'
+import { ArrowLeft, Sparkles, BookOpen, UserCheck, ShieldCheck, Feather, Compass, CheckCircle2 } from 'lucide-react'
+
+interface ArchivistPersona {
+  id: string
+  name: string
+  role: string
+  order: string
+  email: string
+  quote: string
+  color: string
+  accentBg: string
+}
+
+const DEMO_PERSONAS: ArchivistPersona[] = [
+  {
+    id: 'eldrin',
+    name: 'Eldrin the Astral Seeker',
+    role: 'Grand Architect of the Spire',
+    order: 'Order of the Silver Quill',
+    email: 'veilmaster@aetherius.io',
+    quote: 'The spire does not collapse so long as memory is tended.',
+    color: '#C8A24A',
+    accentBg: 'rgba(200, 162, 74, 0.1)',
+  },
+  {
+    id: 'lyra',
+    name: 'Lyra Starweaver',
+    role: 'High Loremistress of the Vaults',
+    order: 'Circle of Midnight Ink',
+    email: 'lyra@aetherius.realm',
+    quote: 'Every silence between stanzas conceals an ancient civilization.',
+    color: '#8B5CF6',
+    accentBg: 'rgba(139, 92, 246, 0.1)',
+  },
+  {
+    id: 'kaelen',
+    name: 'Kaelen Voidstrider',
+    role: 'Chronicle Scribe of Midnight',
+    order: 'Guild of the Unbroken Ledger',
+    email: 'kael@aetherius.realm',
+    quote: 'To write is to strike a match inside the deep abyss.',
+    color: '#2EE6A6',
+    accentBg: 'rgba(46, 230, 166, 0.1)',
+  },
+  {
+    id: 'aurelia',
+    name: 'Aurelia Sunfeather',
+    role: 'Celestial Cartographer of the Spheres',
+    order: 'Navigators of the Eternal Sea',
+    email: 'aurelia@aetherius.realm',
+    quote: 'The stars shift by fractions; only the chronicles remain steadfast.',
+    color: '#F59E0B',
+    accentBg: 'rgba(245, 158, 11, 0.1)',
+  },
+]
 
 export default function Login() {
-  const { login: contextLogin, devLogin } = useAuth()
+  const { user, devLogin } = useAuth()
   const navigate = useNavigate()
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [selectedEmail, setSelectedEmail] = useState<string | null>(user?.email || null)
 
-  const DEV_USERS = [
-    { name: 'Veilmaster', email: 'veilmaster@aetherius.io' },
-    { name: 'Loremistress', email: 'loremistress@aetherius.io' },
-    { name: 'Silkroad', email: 'silkroad@aetherius.io' },
-    { name: 'Deepdiver', email: 'deepdiver@aetherius.io' },
-  ]
-
-  const googleLogin = useGoogleLogin({
-    onSuccess: async (tokenResponse) => {
-      try {
-        await contextLogin(tokenResponse.access_token)
-        navigate('/') // Redirect to home on success
-      } catch (err) {
-        alert('Failed to login with Google. Please try again.')
-      }
-    },
-    onError: (error) => console.log('Login Failed:', error)
-  })
-
-  const handleDevLogin = async (email: string, name: string) => {
+  const handleSelectPersona = async (persona: ArchivistPersona) => {
+    setSelectedEmail(persona.email)
+    setSubmitting(true)
     try {
-      await devLogin(email, name)
-      navigate('/')
-    } catch (err) {
-      alert('Failed to login. Please try again.')
-    }
-  }
-
-  const handleEmailLogin = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!email) return
-    const name = email.split('@')[0]
-    try {
-      await devLogin(email, name)
-      navigate('/')
-    } catch (err) {
-      alert('Failed to login. Please try again.')
+      await devLogin(persona.email, persona.name)
+      navigate('/library')
+    } catch {
+      // Keep on screen if failed
+    } finally {
+      setSubmitting(false)
     }
   }
 
   return (
-    <div className="min-h-screen w-full bg-void flex items-center justify-center relative overflow-hidden">
-      {/* Dark Fantasy Background & Effects */}
-      <div 
-        className="absolute inset-0 z-0 opacity-20"
+    <div className="min-h-screen w-full bg-[#070709] flex items-center justify-center relative overflow-hidden px-4 py-16">
+      {/* Atmospheric Artwork Backdrop */}
+      <div
+        className="absolute inset-0 z-0 opacity-20 pointer-events-none"
         style={{
           backgroundImage: 'url(/assets/death.png)',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}
       />
-      <div className="absolute inset-0 z-0 bg-gradient-to-b from-void/80 via-void/90 to-void" />
-      <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-emerald/20 to-transparent" />
-      <div className="absolute bottom-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-emerald/20 to-transparent" />
+      <div className="absolute inset-0 z-0 bg-gradient-to-b from-[#070709]/85 via-[#0B0D14]/92 to-[#070709] pointer-events-none" />
 
-      {/* Floating particles simulator (simple css approach) */}
-      <div className="absolute top-1/4 left-1/4 w-48 h-48 sm:w-72 sm:h-72 lg:w-96 lg:h-96 bg-emerald/10 rounded-full blur-[120px] mix-blend-screen pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-48 h-48 sm:w-72 sm:h-72 lg:w-96 lg:h-96 bg-[#7A3DF0]/10 rounded-full blur-[120px] mix-blend-screen pointer-events-none" />
+      {/* Subtle Ambient Lighting */}
+      <div className="absolute top-1/4 left-1/4 w-80 h-80 bg-[#C8A24A]/10 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-[#2EE6A6]/8 rounded-full blur-[140px] pointer-events-none" />
 
-      {/* Login Card */}
-      <div className="relative z-10 w-full max-w-[420px] p-5 sm:p-8 mx-4 rounded-2xl border border-stone-grey/20 bg-obsidian/80 backdrop-blur-xl shadow-2xl">
+      {/* Main Archivist Persona Card */}
+      <div className="relative z-10 w-full max-w-[580px] rounded-3xl aether-panel p-6 sm:p-10 shadow-[0_24px_80px_rgba(0,0,0,0.92)] border border-[#C8A24A]/25 backdrop-blur-2xl">
         <div className="mb-8 text-center">
-          <Link to="/" className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-stone-grey/10 hover:bg-stone-grey/20 transition-colors mb-6 group">
-            <ArrowLeft size={20} className="text-sand group-hover:text-stone-white transition-colors" />
-          </Link>
-          <h1 className="font-display text-[22px] sm:text-[28px] uppercase tracking-[0.05em] text-stone-white mb-2">
-            Enter the Realm
-          </h1>
-          <p className="font-body text-[14px] text-sand/80">
-            Your epic saga awaits. Identify yourself to continue.
-          </p>
-        </div>
-
-        {/* Google Login (Primary) */}
-        <button
-          onClick={() => googleLogin()}
-          className="w-full flex items-center justify-center gap-3 bg-stone-white text-void py-3.5 px-4 rounded-xl font-body text-[14px] uppercase tracking-[0.1em] font-medium hover:bg-sand transition-colors duration-300 shadow-[0_0_20px_rgba(255,255,255,0.1)] hover:shadow-[0_0_30px_rgba(255,255,255,0.2)] mb-4"
-        >
-          <Chrome size={18} />
-          Login with Google
-        </button>
-
-        {/* Quick Dev Login */}
-        <div className="space-y-2.5">
-          <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[#C8A24A] text-center">
-            Quick Dev Sign In
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            {DEV_USERS.map((dUser) => (
-              <button
-                key={dUser.email}
-                onClick={() => handleDevLogin(dUser.email, dUser.name)}
-                className="py-2 px-2.5 rounded-lg border border-[#C8A24A]/20 bg-[#C8A24A]/5 text-[11px] font-mono text-[#C8A24A] hover:bg-[#C8A24A]/10 hover:border-[#C8A24A]/50 transition-all text-center truncate cursor-pointer"
-                title={`Log in as ${dUser.name}`}
-              >
-                {dUser.name}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-4 my-6">
-          <div className="h-[1px] flex-1 bg-stone-grey/20" />
-          <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-stone-grey/50">Or use any email</span>
-          <div className="h-[1px] flex-1 bg-stone-grey/20" />
-        </div>
-
-        {/* Traditional Login Form */}
-        <form onSubmit={handleEmailLogin} className="flex flex-col gap-4">
-          <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-              <Mail size={18} className="text-stone-grey/60" />
-            </div>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Email Address"
-              className="w-full bg-void/50 border border-stone-grey/20 rounded-xl py-3.5 pl-11 pr-4 font-body text-[14px] text-stone-white placeholder:text-stone-grey/50 focus:outline-none focus:border-emerald/50 focus:ring-1 focus:ring-emerald/50 transition-all"
-              required
-            />
-          </div>
-
-          <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-              <Lock size={18} className="text-stone-grey/60" />
-            </div>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Password (Magic Word)"
-              className="w-full bg-void/50 border border-stone-grey/20 rounded-xl py-3.5 pl-11 pr-4 font-body text-[14px] text-stone-white placeholder:text-stone-grey/50 focus:outline-none focus:border-emerald/50 focus:ring-1 focus:ring-emerald/50 transition-all"
-              required
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="w-full mt-2 py-3.5 rounded-xl border border-stone-grey/30 bg-transparent text-sand font-body text-[13px] uppercase tracking-[0.1em] hover:border-emerald hover:text-emerald hover:shadow-[0_0_15px_rgba(46,230,166,0.15)] transition-all duration-300"
+          <Link
+            to="/"
+            aria-label="Return to Homepage"
+            className="inline-flex items-center justify-center w-11 h-11 rounded-full border border-[#C8A24A]/25 bg-[#111522]/80 hover:border-[#C8A24A]/60 transition-colors mb-5 group cursor-pointer"
           >
-            Sign In
-          </button>
-        </form>
+            <ArrowLeft size={18} className="text-[#E2D9C8] group-hover:text-[#C8A24A] transition-colors" />
+          </Link>
+
+          <span className="font-mono text-[10px] uppercase tracking-[0.35em] text-[#C8A24A] block mb-2">
+            AETHERIUS — ARCHIVIST COVENANT
+          </span>
+          <h1 className="font-display text-[26px] sm:text-[32px] uppercase tracking-[0.06em] text-[#F2ECE1] mb-2.5">
+            Choose Your Persona
+          </h1>
+          <p className="font-body text-[13px] text-[#E2D9C8]/75 leading-relaxed max-w-md mx-auto">
+            Select a chronicler identity to walk the archive. Your reading progress, paragraph bookmarks, and celestial familiar bonds will remain seamlessly preserved.
+          </p>
+        </div>
+
+        {/* Current Active Persona Banner */}
+        {user && (
+          <div className="mb-6 p-4 rounded-2xl border border-[#2EE6A6]/40 bg-[#2EE6A6]/10 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-full bg-[#2EE6A6]/20 border border-[#2EE6A6]/60 flex items-center justify-center text-[#2EE6A6] shrink-0">
+                <UserCheck size={20} />
+              </div>
+              <div className="min-w-0">
+                <span className="font-mono text-[9px] uppercase tracking-widest text-[#2EE6A6] block">
+                  Active Archivist Persona
+                </span>
+                <p className="font-display text-sm text-[#F2ECE1] truncate font-semibold">{user.name}</p>
+                <p className="font-mono text-[10px] text-[#E2D9C8]/60 truncate">{user.email}</p>
+              </div>
+            </div>
+            <Link
+              to="/library"
+              className="px-4 py-2 rounded-xl bg-[#2EE6A6] text-[#070709] font-mono text-[11px] uppercase tracking-wider font-bold hover:brightness-110 transition shrink-0 cursor-pointer shadow-md"
+            >
+              Open Library
+            </Link>
+          </div>
+        )}
+
+        {/* Persona Cards Grid */}
+        <div className="space-y-3 mb-6">
+          {DEMO_PERSONAS.map((persona) => {
+            const isActive = user?.email === persona.email
+            const isTarget = selectedEmail === persona.email && submitting
+
+            return (
+              <button
+                key={persona.email}
+                type="button"
+                disabled={submitting}
+                onClick={() => handleSelectPersona(persona)}
+                className={`w-full p-4 rounded-2xl border text-left transition-all duration-300 relative group cursor-pointer ${
+                  isActive
+                    ? 'border-[#2EE6A6] bg-[#2EE6A6]/8 shadow-[0_0_20px_rgba(46,230,166,0.15)] ring-1 ring-[#2EE6A6]/30'
+                    : 'border-white/10 bg-[#111522]/70 hover:border-[#C8A24A]/60 hover:bg-[#111522]/95 hover:scale-[1.01]'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    <div
+                      className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border shadow-inner mt-0.5"
+                      style={{
+                        backgroundColor: persona.accentBg,
+                        borderColor: `${persona.color}60`,
+                        color: persona.color,
+                      }}
+                    >
+                      {persona.id === 'eldrin' ? (
+                        <BookOpen size={18} />
+                      ) : persona.id === 'lyra' ? (
+                        <Sparkles size={18} />
+                      ) : persona.id === 'kaelen' ? (
+                        <Feather size={18} />
+                      ) : (
+                        <Compass size={18} />
+                      )}
+                    </div>
+
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-display text-sm font-semibold text-[#F2ECE1] group-hover:text-[#C8A24A] transition-colors truncate">
+                          {persona.name}
+                        </span>
+                        {isActive && (
+                          <span className="inline-flex items-center gap-1 font-mono text-[9px] uppercase tracking-wider text-[#2EE6A6] bg-[#2EE6A6]/20 px-2 py-0.5 rounded-full border border-[#2EE6A6]/40">
+                            <CheckCircle2 size={10} /> Active
+                          </span>
+                        )}
+                      </div>
+                      <p className="font-mono text-[10px] text-[#C8A24A] uppercase tracking-wider mt-0.5">
+                        {persona.role} · <span className="text-[#E2D9C8]/50">{persona.order}</span>
+                      </p>
+                      <p className="font-serif italic text-xs text-[#E2D9C8]/75 mt-1.5 leading-snug">
+                        "{persona.quote}"
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="shrink-0 pt-1">
+                    <span
+                      className="inline-block px-3 py-1.5 rounded-lg font-mono text-[10px] uppercase tracking-wider font-semibold border transition-all"
+                      style={{
+                        borderColor: `${persona.color}50`,
+                        color: persona.color,
+                        backgroundColor: `${persona.color}15`,
+                      }}
+                    >
+                      {isTarget ? 'Entering...' : isActive ? 'Selected' : 'Select'}
+                    </span>
+                  </div>
+                </div>
+              </button>
+            )
+          })}
+        </div>
+
+        {/* Portfolio Showcase Covenant Badge */}
+        <div className="pt-4 border-t border-stone-grey/25 flex items-center justify-between text-[#E2D9C8]/60 font-mono text-[10px]">
+          <span className="flex items-center gap-1.5">
+            <ShieldCheck size={14} className="text-[#2EE6A6]" />
+            <span>Open Portfolio Showcase</span>
+          </span>
+          <span className="text-[#C8A24A]">Zero Sign-In Friction</span>
+        </div>
       </div>
     </div>
   )

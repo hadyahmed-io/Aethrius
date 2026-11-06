@@ -1,0 +1,55 @@
+name: Aetherius CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  verify-and-build:
+    name: Typecheck, Test & Build (Backend + Frontend)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Backend Dependencies
+        working-directory: ./server
+        run: npm ci
+
+      - name: Push Prisma Schema & Seed Local SQLite Archive
+        working-directory: ./server
+        env:
+          DATABASE_URL: "file:./dev.db"
+          NODE_ENV: "test"
+        run: |
+          npm run db:generate
+          npm run db:push
+          npm run db:seed
+
+      - name: Run Backend TypeScript Verification & Automated Tests
+        working-directory: ./server
+        env:
+          DATABASE_URL: "file:./dev.db"
+          NODE_ENV: "test"
+        run: |
+          npm run typecheck
+          npm run build
+          npm test
+
+      - name: Install Frontend Dependencies
+        working-directory: ./app
+        run: npm ci
+
+      - name: Build Production Frontend Bundle
+        working-directory: ./app
+        env:
+          VITE_API_URL: "http://localhost:4002/api"
+        run: npm run build

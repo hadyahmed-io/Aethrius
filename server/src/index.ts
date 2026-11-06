@@ -1,11 +1,12 @@
-/// ──────────────────────────────────────────
+// ──────────────────────────────────────────
 // Aetherius Backend — Express Entry Point
 // ──────────────────────────────────────────
 
 import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
-import { PrismaClient } from '@prisma/client'
+import { prisma } from './db.js'
+export { prisma }
 import path from 'path'
 import { fileURLToPath } from 'url'
 
@@ -13,65 +14,85 @@ const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
 import worldRoutes from './routes/world.routes.js'
-import storyRoutes from './routes/story.routes.js'
-import visualRoutes from './routes/visual.routes.js'
 import novelRoutes from './routes/novel.routes.js'
 import chapterRoutes from './routes/chapter.routes.js'
 import uploadRoutes from './routes/upload.routes.js'
 import authRoutes from './routes/auth.routes.js'
 import companionRoutes from './routes/companion.routes.js'
+import bookRoutes from './routes/book.routes.js'
+import { securityHeaders } from './middleware/security.js'
+import { syncRealBookArchive } from './services/bookSync.service.js'
 
-// ─── Prisma Client (singleton) ────────────
-export const prisma = new PrismaClient({
-  log: process.env.NODE_ENV === 'development' ? ['query', 'warn', 'error'] : ['error'],
-})
+// ─── Prisma Client (imported from ./db.js) ───────
 
 // ─── Express App ──────────────────────────
-const app = express()
-const PORT = parseInt(process.env.PORT || '4000', 10)
+export const app = express()
+const PORT = parseInt(process.env.PORT || '4002', 10)
 
-// ─── Middleware ───────────────────────────
-app.use(cors({
-  origin: (origin, callback) => {
-    // Allow all origins for local development to avoid strict browser issues
-    callback(null, true)
-  },
-  credentials: true,
-}))
-app.use(express.json({ limit: '10mb' }))
+const ALLOWED_ORIGINS = new Set(
+  [
+    process.env.FRONTEND_URL,
+    'http://localhost:3002',
+    'http://127.0.0.1:3002',
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    'http://localhost:3000',
+    'http://127.0.0.1:3000'
+  ].filter(Boolean) as string[]
+)
+
+// ─── Security & Core Middleware ───────────
+app.disable('x-powered-by')
+app.use(securityHeaders)
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow same-origin / server-to-server requests (no Origin header)
+      if (!origin) return callback(null, true)
+      if (ALLOWED_ORIGINS.has(origin) || process.env.NODE_ENV !== 'production') {
+        return callback(null, true)
+      }
+      callback(new Error('Origin not allowed by Aetherius CORS policy'))
+    },
+    credentials: true,
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token', 'X-Test-Rate-Limit']
+  })
+)
+
+app.use(express.json({ limit: '6mb' }))
 app.use('/public', express.static(path.join(__dirname, '../public')))
 
-// ─── Health Check ─────────────────────────
+// ─── Health & Telemetry ──────
 app.get('/api/health', (_req, res) => {
   res.json({
     status: 'alive',
-    name: 'Aetherius Backend',
-    version: '1.0.0',
-    timestamp: new Date().toISOString(),
+    name: 'AETHERIUS — The Infinite Living Archive',
+    version: '2.0.0',
+    timestamp: new Date().toISOString()
   })
 })
 
 // ─── Routes ───────────────────────────────
 app.use('/api/worlds', worldRoutes)
-app.use('/api/stories', storyRoutes)
-app.use('/api/visuals', visualRoutes)
 app.use('/api/novels', novelRoutes)
 app.use('/api/chapters', chapterRoutes)
+app.use('/api/books', bookRoutes)
 app.use('/api/upload', uploadRoutes)
 app.use('/api/auth', authRoutes)
+app.use('/api/companions', companionRoutes)
 app.use('/api/companion', companionRoutes)
 
-// ─── Global Error Handler ─────────────────
+// ─── Global Error Handler (No Stack Leak) ─
 app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error('❌ Unhandled Error:', err.message)
-  console.error(err.stack)
   res.status(500).json({
     error: 'Internal Server Error',
-    message: process.env.NODE_ENV === 'development' ? err.message : 'Something went wrong',
+    message: process.env.NODE_ENV === 'development' ? err.message : 'An unexpected error occurred.'
   })
 })
 
-// ─── Start Server ─────────────────────────
+// ─── Start Server (unless imported in test runner) ─────
 async function main() {
   try {
     await prisma.$connect()
@@ -79,16 +100,23 @@ async function main() {
 
     app.listen(PORT, () => {
       console.log(`
-  ╔══════════════════════════════════════════════╗
-  ║                                              ║
-  ║   ⚡ AETHERIUS SERVER — ONLINE               ║
-  ║                                              ║
-  ║   🌐 http://localhost:${PORT}                  ║
-  ║   📡 API: http://localhost:${PORT}/api          ║
-  ║   💚 Health: http://localhost:${PORT}/api/health ║
-  ║                                              ║
-  ╚══════════════════════════════════════════════╝
+  ╔══════════════════════════════════════════════════╗
+  ║   ⚡ AETHERIUS ARCHIVE SERVER — ONLINE           ║
+  ║   🌐 http://localhost:${PORT}                      ║
+  ║   📡 API: http://localhost:${PORT}/api              ║
+  ╚══════════════════════════════════════════════════╝
       `)
+
+      // Trigger non-blocking initial real book archive synchronization if needed
+      syncRealBookArchive()
+        .then((res) => {
+          if (res.status === 'completed') {
+            console.log(`📚 Synchronized ${res.importedCount} full-text books and ${res.catalogCount} catalog records.`)
+          }
+        })
+        .catch((err) => {
+          console.warn('⚠️ Background book sync skipped:', err?.message || err)
+        })
     })
   } catch (error) {
     console.error('❌ Failed to start server:', error)
@@ -96,11 +124,16 @@ async function main() {
   }
 }
 
-main()
+const isTestProcess =
+  process.env.NODE_ENV === 'test' ||
+  process.argv.some((arg) => arg.includes('--test') || arg.includes('.test.'))
+
+if (!isTestProcess) {
+  main()
+}
 
 // ─── Graceful Shutdown ────────────────────
 process.on('SIGINT', async () => {
-  console.log('\n🛑 Shutting down gracefully...')
   await prisma.$disconnect()
   process.exit(0)
 })

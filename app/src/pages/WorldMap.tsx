@@ -1,9 +1,10 @@
-import { useState } from 'react'
-import { Compass, BookOpen, Users, Star, ArrowRight, CornerDownLeft, Sparkles, Navigation } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { BookOpen, Star, ArrowRight, Sparkles, Compass } from 'lucide-react'
 import { useStoryPortal } from '../components/ui/StoryPortalTransition'
-import { useNavigate } from 'react-router'
+import { useNavigate, Link } from 'react-router'
 import SacredSectionHeader from '../components/SacredSectionHeader'
 import NavigationHeader from '../components/NavigationHeader'
+import { worldApi, novelApi, type Novel, type World } from '../lib/api'
 
 interface Realm {
   id: string
@@ -11,172 +12,183 @@ interface Realm {
   genre: string
   alignment: string
   themeColor: string
-  auraClass: string
   description: string
   coordinates: string
-  storiesCount: number
-  travelersCount: number
   forbiddenLore: string
   x: number
   y: number
 }
 
-const REALMS: Realm[] = [
+const DEFAULT_REALMS: Realm[] = [
   {
     id: 'obsidian-bastion',
-    name: 'Obsidian Bastion',
+    name: 'Aethelgard & The Obsidian Bastion',
     genre: 'Dark Fantasy',
     alignment: 'WESTERN PEAKS',
-    themeColor: '#F59E0B',
-    auraClass: 'shadow-[0_0_30px_rgba(245,158,11,0.35)] border-[#F59E0B]',
-    description: 'Imposing black basalt towers rising from jagged mountain ridges. Iron-clad warriors and battle-sorcerers guard ancient subterranean vaults where primordial beasts remain shackled in dormant slumber.',
-    coordinates: 'LAT 32° N / LON 64° W',
-    storiesCount: 42,
-    travelersCount: 1820,
-    forbiddenLore: 'The deepest obsidian vault was never sealed from the outside; the ward-runes were carved from within by the last giant king.',
-    x: 18,
-    y: 50
+    themeColor: '#C8A24A',
+    description:
+      'Imposing black basalt towers rising from jagged mountain ridges beneath an eternal solar eclipse. Ancient subterranean vaults guard the charred relics of fallen kings.',
+    coordinates: 'ARCHIVAL SECTOR 32° N / 64° W (Fictional Cartography)',
+    forbiddenLore:
+      'The deepest obsidian vault was never sealed from the outside; the ward-runes were carved from within by the last sovereign.',
+    x: 20,
+    y: 48,
   },
   {
     id: 'astral-nexus',
-    name: 'The Eternal Sea',
-    genre: 'Cosmic Ocean',
+    name: 'The Eternal Sea & Sunken Archives',
+    genre: 'Cosmic Horror',
     alignment: 'CENTRAL ABYSS',
     themeColor: '#4CC9F0',
-    auraClass: 'shadow-[0_0_30px_rgba(76,201,240,0.35)] border-[#4CC9F0]',
-    description: 'An immense, mysterious ocean stretching endlessly beneath a moonlit sky. Deep sapphire waters fade into abyssal depths, animated by glowing sea mists, magical whirlpools, and silent leviathans.',
-    coordinates: 'LAT 0° / LON 0° (Origin)',
-    storiesCount: 68,
-    travelersCount: 3105,
-    forbiddenLore: 'Deep beneath the sapphire waves of the central abyss, the ruins of the First World hum with a slow, crystalline vibration that echoes in the minds of sleeping wanderers.',
+    description:
+      'An immense subterranean ocean stretching beneath crystalline vaults where forgotten civilizations recorded their prophecies in luminescent ink.',
+    coordinates: 'ARCHIVAL ORIGIN 0° / 0° (Fictional Cartography)',
+    forbiddenLore:
+      'Deep beneath the sapphire waves of the central abyss, the ruins of the First Library hum with a crystalline vibration.',
     x: 50,
-    y: 50
+    y: 50,
   },
   {
     id: 'solaria',
-    name: 'Frozen Citadel',
-    genre: 'Winter Magic',
+    name: 'Citadel of the Northern Glacier',
+    genre: 'Gothic Fiction',
     alignment: 'NORTHERN GLACIER',
     themeColor: '#60A5FA',
-    auraClass: 'shadow-[0_0_30px_rgba(96,165,250,0.35)] border-[#60A5FA]',
-    description: 'A colossal glacier of eternal winter in the far north. Snow-covered citadels and pale-blue magical lights illuminate deep, echoing glacial fjords.',
-    coordinates: 'LAT 78° N / LON 10° E',
-    storiesCount: 35,
-    travelersCount: 940,
-    forbiddenLore: 'The ice of the northern glacier is not water; it is frozen time. A drop of blood onto the blue ice will play a memory from a century ago.',
+    description:
+      'A colossal glacier of eternal winter in the far north. Snow-covered cathedrals and pale lanterns illuminate deep glacial fjords where polar expeditions vanish.',
+    coordinates: 'ARCHIVAL SECTOR 78° N / 10° E (Fictional Cartography)',
+    forbiddenLore:
+      'The ice of the northern glacier preserves echoes of vessels and travelers who sought passage beyond the pole.',
     x: 50,
-    y: 18
+    y: 18,
   },
   {
     id: 'solitude-sands',
-    name: 'Adventure Coves',
-    genre: 'Exotic Exploration',
+    name: 'The Gilded Archipelago',
+    genre: 'Science Fiction',
     alignment: 'SOUTHERN REEF',
     themeColor: '#2EE6A6',
-    auraClass: 'shadow-[0_0_30px_rgba(46,230,166,0.35)] border-[#2EE6A6]',
-    description: 'An exotic realm in the warm south, composed of lush tropical islands, hidden pirate coves, giant stone sea gates, ancient temples, and buried mythical relics.',
-    coordinates: 'LAT 45° S / LON 30° W',
-    storiesCount: 19,
-    travelersCount: 520,
-    forbiddenLore: 'The southern sea gates were not built to keep pirates out; they were forged by the ancient architects to cage a sleeping leviathan three leagues wide.',
-    x: 35,
-    y: 80
+    description:
+      'Clockwork observatories, temporal laboratories, and brass astrolabes perched above warm southern reefs where inventors chart the fourth dimension.',
+    coordinates: 'ARCHIVAL SECTOR 45° S / 30° W (Fictional Cartography)',
+    forbiddenLore:
+      'The southern sea gates were forged by chronomancers to anchor timelines that drifted loose from history.',
+    x: 34,
+    y: 79,
   },
   {
     id: 'vapor-valley',
-    name: 'Horror Archipelago',
-    genre: 'Gothic Horror',
+    name: 'The Crimson Mire & Styrian Woods',
+    genre: 'Gothic Fiction',
     alignment: 'EASTERN FOG',
     themeColor: '#B0122A',
-    auraClass: 'shadow-[0_0_30px_rgba(176,18,42,0.35)] border-[#B0122A]',
-    description: 'A cursed eastern archipelago shrouded in permanent black fog. Twisted cliffs, abandoned lighthouses, and haunted villages glow with ominous crimson lights in the night.',
-    coordinates: 'LAT 15° S / LON 78° E',
-    storiesCount: 27,
-    travelersCount: 880,
-    forbiddenLore: 'The crimson light blinking from the abandoned lighthouse does not guide ships; it lures them to shatter against the cursed, skeletal fingers of the cliffs.',
-    x: 82,
-    y: 55
-  }
+    description:
+      'A cursed eastern woodland and Carpathian mountain pass shrouded in permanent nocturnal mist, ancient schlosses, and ruined chapels.',
+    coordinates: 'ARCHIVAL SECTOR 15° S / 78° E (Fictional Cartography)',
+    forbiddenLore:
+      'The crimson lantern gleaming from the ruined chapel marks the domain of immortals who walk beneath the blood moon.',
+    x: 80,
+    y: 55,
+  },
 ]
 
 export default function WorldMap() {
-  const [selectedRealm, setSelectedRealm] = useState<Realm>(REALMS[1]) // Default Eternal Sea
+  const [realms, setRealms] = useState<Realm[]>(DEFAULT_REALMS)
+  const [selectedRealm, setSelectedRealm] = useState<Realm>(DEFAULT_REALMS[0])
+  const [allNovels, setAllNovels] = useState<Novel[]>([])
   const { triggerTransition } = useStoryPortal()
   const navigate = useNavigate()
 
+  useEffect(() => {
+    let active = true
+    Promise.all([
+      worldApi.list(),
+      novelApi.list({ limit: 50 }),
+    ]).then(([worldRes, novelRes]) => {
+      if (!active) return
+      if (novelRes.data?.novels) {
+        setAllNovels(novelRes.data.novels)
+      }
+      if (worldRes.data?.worlds && worldRes.data.worlds.length > 0) {
+        const merged = [...DEFAULT_REALMS]
+        worldRes.data.worlds.forEach((w: World, idx: number) => {
+          if (idx < merged.length) {
+            merged[idx] = {
+              ...merged[idx],
+              name: w.name || merged[idx].name,
+              genre: w.genre || merged[idx].genre,
+              description: w.premise || w.lore || merged[idx].description,
+            }
+          }
+        })
+        setRealms(merged)
+        setSelectedRealm(merged[0])
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const matchingNovels = allNovels.filter(
+    (n) =>
+      n.genre.toLowerCase().includes(selectedRealm.genre.toLowerCase()) ||
+      selectedRealm.genre.toLowerCase().includes(n.genre.toLowerCase())
+  )
+
   const handleRealmSelect = (realm: Realm) => {
     setSelectedRealm(realm)
-
-    // Elegant minor click vibration sound
-    try {
-      const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)()
-      const osc = audioCtx.createOscillator()
-      const gain = audioCtx.createGain()
-      osc.frequency.setValueAtTime(140, audioCtx.currentTime)
-      gain.gain.setValueAtTime(0.05, audioCtx.currentTime)
-      gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.15)
-      osc.connect(gain)
-      gain.connect(audioCtx.destination)
-      osc.start()
-      osc.stop(audioCtx.currentTime + 0.2)
-    } catch (e) {}
   }
 
-  const enterRealm = () => {
+  const enterRealmLibrary = () => {
     triggerTransition(() => {
       navigate(`/library?genre=${encodeURIComponent(selectedRealm.genre)}`)
     })
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#050508] relative overflow-hidden flex flex-col">
-      {/* Background stars / grid */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(11,15,26,0.5)_0%,rgba(5,5,8,1)_100%)] pointer-events-none" />
-      <div
-        className="absolute inset-0 opacity-[0.03] pointer-events-none"
-        style={{
-          backgroundImage: `
-            radial-gradient(#C8A24A 1px, transparent 1px),
-            linear-gradient(rgba(200, 162, 74, 0.1) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(200, 162, 74, 0.1) 1px, transparent 1px)
-          `,
-          backgroundSize: '40px 40px, 80px 80px, 80px 80px'
-        }}
-      />
+    <div className="min-h-screen w-full bg-[#070709] relative overflow-hidden flex flex-col">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(17,21,34,0.5)_0%,rgba(7,7,9,1)_100%)] pointer-events-none" />
 
       <NavigationHeader />
 
-      <div className="relative z-10 flex-1 max-w-[1440px] mx-auto w-full px-6 lg:px-12 pt-28 pb-12 flex flex-col">
-        <div className="mb-8">
+      <div className="relative z-10 flex-1 max-w-[1440px] mx-auto w-full px-6 lg:px-12 pt-28 pb-16 flex flex-col">
+        <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <SacredSectionHeader
-            eyebrow="[ 017 ] — INTERACTIVE WORLD CHART"
+            eyebrow="[ 017 ] — INTERACTIVE LITERARY CARTOGRAPHY"
             title="The Grand Chart of the Eternal Sea"
-            subtitle="Navigate the dark-fantasy cartography to discover chronicles across realms"
+            subtitle="Select any realm node on the chart to inspect its lore and discover archived volumes associated with its domain."
           />
+          <Link
+            to="/library"
+            className="self-start md:self-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#C8A24A]/40 bg-[#C8A24A]/10 text-[#C8A24A] font-mono text-xs uppercase tracking-widest hover:bg-[#C8A24A]/20 transition-colors shrink-0"
+          >
+            <BookOpen size={14} />
+            <span>Explore Archive</span>
+          </Link>
         </div>
 
         {/* Map Grid System */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch flex-1 min-h-[550px]">
-          {/* Left Panel: Selected Realm Lore Card */}
-          <div className="lg:col-span-1 flex flex-col justify-between p-6 rounded-2xl border border-stone-grey/25 bg-obsidian-ink/80 backdrop-blur-xl relative overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.9)] z-20">
-            {/* Ambient Background Glow */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch flex-1 min-h-[560px]">
+          {/* Left Panel: Selected Realm Lore & Linked Books */}
+          <div className="lg:col-span-1 flex flex-col justify-between p-6 sm:p-7 rounded-3xl border border-[#C8A24A]/25 bg-[#0B0D14]/90 backdrop-blur-xl relative overflow-hidden shadow-2xl z-20">
             <div
               className="absolute -top-24 -left-24 w-48 h-48 rounded-full blur-[80px] opacity-20 pointer-events-none"
               style={{ backgroundColor: selectedRealm.themeColor }}
             />
 
             <div>
-              {/* Coordinates Header */}
-              <div className="flex items-center justify-between border-b border-stone-grey/15 pb-4">
-                <span className="font-mono text-[10px] text-stone-grey tracking-widest uppercase">
-                  Realm Coord // {selectedRealm.coordinates}
+              {/* Fictional Coordinates Header */}
+              <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                <span className="font-mono text-[10px] text-[#9C9384] tracking-wider uppercase">
+                  {selectedRealm.coordinates}
                 </span>
                 <span
-                  className="font-mono text-[9px] px-2 py-0.5 rounded border tracking-wider"
+                  className="font-mono text-[9px] px-2.5 py-0.5 rounded border tracking-wider shrink-0"
                   style={{
                     color: selectedRealm.themeColor,
                     borderColor: selectedRealm.themeColor + '40',
-                    backgroundColor: selectedRealm.themeColor + '15'
+                    backgroundColor: selectedRealm.themeColor + '15',
                   }}
                 >
                   {selectedRealm.alignment}
@@ -185,122 +197,115 @@ export default function WorldMap() {
 
               {/* Title & Genre */}
               <div className="mt-5">
-                <h2 className="font-display text-[26px] text-stone-white tracking-wide uppercase">
+                <h2 className="font-display text-2xl text-[#E2D9C8] tracking-wide">
                   {selectedRealm.name}
                 </h2>
-                <p className="font-mono text-[11px] text-[#C8A24A] uppercase tracking-widest mt-1">
-                  Genre: {selectedRealm.genre}
+                <p className="font-mono text-xs text-[#C8A24A] uppercase tracking-widest mt-1">
+                  Domain Genre: {selectedRealm.genre}
                 </p>
               </div>
 
-              {/* Description */}
-              <p className="font-body text-[13px] text-sand/85 leading-relaxed mt-4">
+              <p className="font-body text-sm text-[#E2D9C8]/85 leading-relaxed mt-4">
                 {selectedRealm.description}
               </p>
 
-              {/* Stats Bar */}
-              <div className="grid grid-cols-2 gap-3 mt-6 pt-4 border-t border-stone-grey/15">
-                <div className="flex items-center gap-2 p-2.5 rounded-lg bg-stone-grey/5 border border-stone-grey/10">
-                  <BookOpen size={15} className="text-[#C8A24A]" />
-                  <div>
-                    <span className="block font-mono text-[9px] text-stone-grey uppercase tracking-wider">Chronicles</span>
-                    <span className="font-mono text-[13px] text-stone-white font-semibold">{selectedRealm.storiesCount}</span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 p-2.5 rounded-lg bg-stone-grey/5 border border-stone-grey/10">
-                  <Users size={15} className="text-[#4CC9F0]" />
-                  <div>
-                    <span className="block font-mono text-[9px] text-stone-grey uppercase tracking-wider">Wanderers</span>
-                    <span className="font-mono text-[13px] text-stone-white font-semibold">{selectedRealm.travelersCount}</span>
-                  </div>
-                </div>
-              </div>
-
               {/* Forbidden Lore Callout */}
-              <div className="mt-5 p-3.5 rounded-xl bg-[#C8A24A]/5 border border-[#C8A24A]/20">
+              <div className="mt-5 p-4 rounded-2xl bg-[#111522] border border-[#C8A24A]/20">
                 <div className="flex items-center gap-2 text-[#C8A24A] font-mono text-[10px] uppercase tracking-widest mb-1.5">
                   <Star size={11} />
-                  <span>Forbidden Lore</span>
+                  <span>Archival Inscription</span>
                 </div>
-                <p className="font-body text-[12px] text-sand/75 italic leading-relaxed">
+                <p className="font-body text-xs text-[#E2D9C8]/80 italic leading-relaxed">
                   "{selectedRealm.forbiddenLore}"
                 </p>
               </div>
+
+              {/* Matching Chronicles in this Realm */}
+              <div className="mt-6 pt-5 border-t border-white/10">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-[#9C9384] block mb-3">
+                  Resonant Volumes in Archive ({matchingNovels.length})
+                </span>
+                <div className="space-y-2 max-h-44 overflow-y-auto pr-1">
+                  {(matchingNovels.length > 0 ? matchingNovels : allNovels).slice(0, 4).map((nov) => (
+                    <Link
+                      key={nov.id}
+                      to={`/novel/${nov.id}`}
+                      className="flex items-center justify-between p-2.5 rounded-xl bg-[#111522]/80 border border-white/5 hover:border-[#C8A24A]/40 transition-colors"
+                    >
+                      <div className="min-w-0 pr-2">
+                        <span className="font-display text-xs text-[#E2D9C8] block truncate">
+                          {nov.title}
+                        </span>
+                        <span className="font-mono text-[10px] text-[#9C9384]">
+                          {nov.authorName || nov.author?.name || 'Archivist'}
+                        </span>
+                      </div>
+                      <span className="font-mono text-[10px] text-[#2EE6A6] shrink-0">
+                        {nov.isFullTextAvailable ? `${nov._count?.chapters || 1} Ch.` : 'Catalog'}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
             </div>
 
-            {/* Action Button */}
             <button
-              onClick={enterRealm}
-              className="mt-6 w-full py-3 px-5 rounded-xl border border-[#C8A24A]/50 bg-gradient-to-r from-[#C8A24A]/20 to-[#C8A24A]/5 hover:from-[#C8A24A]/35 hover:to-[#C8A24A]/15 text-[#C8A24A] font-display text-[13px] uppercase tracking-[0.15em] flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(200,162,74,0.15)] hover:shadow-[0_4px_25px_rgba(200,162,74,0.3)] transition-all cursor-pointer group"
+              onClick={enterRealmLibrary}
+              className="mt-6 w-full py-3.5 px-5 rounded-xl bg-[#C8A24A] text-[#070709] hover:bg-[#d8b45c] font-mono text-xs uppercase tracking-widest font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer group"
             >
-              <span>Traverse to {selectedRealm.name}</span>
-              <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
+              <BookOpen size={14} />
+              <span>Filter Library by {selectedRealm.genre}</span>
+              <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
             </button>
           </div>
 
-          {/* Right Panel: 2D Interactive Map */}
-          <div className="lg:col-span-2 rounded-2xl border border-stone-grey/25 bg-[#030407] relative overflow-hidden flex items-center justify-center min-h-[500px] shadow-[0_20px_50px_rgba(0,0,0,0.95)]">
-            {/* Background 2D Map Image with Dark Fantasy Treatment */}
+          {/* Right Panel: Interactive SVG + Cartography Canvas */}
+          <div className="lg:col-span-2 rounded-3xl border border-white/15 bg-[#05060A] relative overflow-hidden flex items-center justify-center min-h-[500px] shadow-2xl">
             <div
-              className="absolute inset-0 bg-cover bg-center transition-transform duration-1000 scale-100 hover:scale-[1.02]"
+              className="absolute inset-0 bg-cover bg-center transition-transform duration-1000"
               style={{
                 backgroundImage: 'url(/assets/eternal-sea-map.png)',
-                filter: 'brightness(0.28) contrast(1.25)'
+                filter: 'brightness(0.32) contrast(1.2)',
               }}
             />
 
-            {/* Vignette Overlay */}
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(3,4,7,0.85)_100%)] pointer-events-none" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(7,7,9,0.88)_100%)] pointer-events-none" />
 
-            {/* Rotating Golden Compass Rose in Top-Right */}
-            <div className="absolute top-6 right-6 pointer-events-none opacity-60 flex flex-col items-center">
-              <svg width="64" height="64" viewBox="0 0 100 100" className="animate-[spin_60s_linear_infinite] drop-shadow-[0_0_12px_rgba(200,162,74,0.4)]">
-                <circle cx="50" cy="50" r="46" stroke="#C8A24A" strokeWidth="1" fill="none" strokeDasharray="3,3" opacity="0.5" />
-                <circle cx="50" cy="50" r="38" stroke="#C8A24A" strokeWidth="1.5" fill="none" opacity="0.8" />
-                <polygon points="50,10 56,44 50,50 44,44" fill="#C8A24A" />
-                <polygon points="50,90 56,56 50,50 44,56" fill="#C8A24A" opacity="0.5" />
-                <polygon points="10,50 44,44 50,50 44,56" fill="#C8A24A" opacity="0.5" />
-                <polygon points="90,50 56,44 50,50 56,56" fill="#C8A24A" opacity="0.5" />
-                <circle cx="50" cy="50" r="4" fill="#030407" stroke="#C8A24A" strokeWidth="1.5" />
-              </svg>
-              <span className="font-mono text-[9px] text-[#C8A24A] tracking-widest uppercase mt-1">N · ETERNAL</span>
+            {/* Compass Rose */}
+            <div className="absolute top-6 right-6 pointer-events-none opacity-70 flex flex-col items-center">
+              <Compass className="w-12 h-12 text-[#C8A24A]" />
+              <span className="font-mono text-[9px] text-[#C8A24A] tracking-widest uppercase mt-1">
+                FICTIONAL CHART
+              </span>
             </div>
 
-            {/* Lat / Long Axis Labels */}
-            <div className="absolute bottom-4 left-6 pointer-events-none font-mono text-[9px] text-stone-grey/50 tracking-widest uppercase">
-              GRID: AST-77 // DEPTH: 14,200 FATHOMS // TIDE: NEUTRAL
+            <div className="absolute bottom-4 left-6 pointer-events-none font-mono text-[10px] text-[#9C9384]/70 tracking-widest uppercase">
+              AETHERIUS COSMOLOGICALPROJECTION // FICTIONAL ARCHIVE COORDINATES
             </div>
 
             {/* SVG Interactive Realm Nodes Overlay */}
             <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full pointer-events-auto">
-              <defs>
-                <filter id="glow-gold" x="-20%" y="-20%" width="140%" height="140%">
-                  <feGaussianBlur stdDeviation="2" result="blur" />
-                  <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                </filter>
-              </defs>
-
-              {/* Constellation lines connecting realms */}
-              {REALMS.map((r, i) => {
-                if (i === 1) return null // Skip origin lines to self
+              {/* Constellation lines connecting realms to central origin */}
+              {realms.map((r, i) => {
+                if (i === 1) return null
                 return (
                   <line
                     key={`line-${r.id}`}
-                    x1={REALMS[1].x}
-                    y1={REALMS[1].y}
+                    x1={realms[1].x}
+                    y1={realms[1].y}
                     x2={r.x}
                     y2={r.y}
                     stroke="#C8A24A"
                     strokeWidth="0.3"
                     strokeDasharray="1,1.5"
-                    opacity={selectedRealm.id === r.id ? 0.8 : 0.25}
+                    opacity={selectedRealm.id === r.id ? 0.85 : 0.25}
                     className="transition-all duration-500"
                   />
                 )
               })}
 
               {/* Realm Nodes */}
-              {REALMS.map((realm) => {
+              {realms.map((realm) => {
                 const isSelected = selectedRealm.id === realm.id
                 return (
                   <g
@@ -308,7 +313,6 @@ export default function WorldMap() {
                     onClick={() => handleRealmSelect(realm)}
                     className="cursor-pointer group"
                   >
-                    {/* Outer Pulsing Ring */}
                     <circle
                       cx={realm.x}
                       cy={realm.y}
@@ -316,54 +320,32 @@ export default function WorldMap() {
                       fill="none"
                       stroke={realm.themeColor}
                       strokeWidth={isSelected ? '0.6' : '0.3'}
-                      opacity={isSelected ? 0.9 : 0.4}
-                      className={isSelected ? 'animate-ping' : ''}
+                      opacity={isSelected ? 0.9 : 0.45}
                     />
-
-                    {/* Node Core */}
                     <circle
                       cx={realm.x}
                       cy={realm.y}
                       r={isSelected ? 2.8 : 2}
-                      fill={isSelected ? realm.themeColor : '#050508'}
+                      fill={isSelected ? realm.themeColor : '#070709'}
                       stroke={realm.themeColor}
                       strokeWidth="0.8"
-                      className="transition-all duration-300 group-hover:scale-125"
                     />
-
-                    {/* Center Stardust Point */}
                     <circle
                       cx={realm.x}
                       cy={realm.y}
                       r="0.8"
-                      fill="#FFFFFF"
-                      opacity={isSelected ? 1 : 0.6}
+                      fill="#E2D9C8"
+                      opacity={isSelected ? 1 : 0.7}
                     />
-
-                    {/* Realm Title Label */}
                     <text
                       x={realm.x}
                       y={realm.y - 5}
                       textAnchor="middle"
-                      className="font-display tracking-wider font-semibold transition-all"
-                      fontSize={isSelected ? '2.8' : '2.2'}
-                      fill={isSelected ? '#FFFFFF' : '#D5B26C'}
-                      opacity={isSelected ? 1 : 0.8}
+                      className="font-display tracking-wider font-semibold"
+                      fontSize={isSelected ? '2.7' : '2.2'}
+                      fill={isSelected ? '#E2D9C8' : '#C8A24A'}
                     >
-                      {realm.name}
-                    </text>
-
-                    {/* Coordinates under node */}
-                    <text
-                      x={realm.x}
-                      y={realm.y + 7.5}
-                      textAnchor="middle"
-                      className="font-mono tracking-widest font-medium"
-                      fontSize="1.6"
-                      fill="#C8A24A"
-                      opacity={isSelected ? 1 : 0}
-                    >
-                      {realm.coordinates.split('/')[0]}
+                      {realm.name.split('&')[0].trim()}
                     </text>
                   </g>
                 )

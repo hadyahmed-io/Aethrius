@@ -1,16 +1,22 @@
 // ──────────────────────────────────────────
-// Aetherius — World Management Routes
+// Aetherius — Literary World & Cartography Routes
 // Mount: /api/worlds
 // ──────────────────────────────────────────
 
 import { Router, type Request, type Response } from 'express'
-import { prisma } from '../index.js'
-import { generateWorldLore } from '../services/gemini.service.js'
-import { generateWorldImage } from '../services/image.service.js'
+import { prisma } from '../db.js'
+import { optionalAuth } from '../middleware/auth.js'
+import { createRateLimiter, sanitizeText } from '../middleware/security.js'
 
 const router = Router()
 
-// ─── GET / — List all public worlds ──────
+const worldCreateRateLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  maxRequests: 20,
+  keyPrefix: 'world-create'
+})
+
+// ─── GET / — List all public literary realms ──────
 router.get('/', async (req: Request, res: Response) => {
   try {
     const genre = req.query.genre as string | undefined
@@ -19,7 +25,7 @@ router.get('/', async (req: Request, res: Response) => {
 
     const where = {
       isPublic: true,
-      ...(genre && { genre })
+      ...(genre && genre !== 'ALL' ? { genre } : {})
     }
 
     const [worlds, total] = await Promise.all([
@@ -29,7 +35,9 @@ router.get('/', async (req: Request, res: Response) => {
         take: limit,
         skip: offset,
         include: {
-          creator: { select: { id: true, name: true, avatarUrl: true } }
+          creator: { select: { id: true, name: true, avatarUrl: true } },
+          characters: { take: 6, orderBy: { createdAt: 'desc' } },
+          _count: { select: { characters: true } }
         }
       }),
       prisma.world.count({ where })
@@ -42,21 +50,32 @@ router.get('/', async (req: Request, res: Response) => {
   }
 })
 
-// ─── GET /stats — Aggregate platform stats ──────
+// ─── GET /stats — Real aggregate platform stats from the database ──────
 router.get('/stats', async (_req: Request, res: Response) => {
   try {
-    const [totalWorlds, totalStories, totalCharacters, genreResult] = await Promise.all([
+    const [
+      totalWorlds,
+      totalCharacters,
+      totalBooks,
+      totalReadableBooks,
+      totalChapters,
+      genreResult
+    ] = await Promise.all([
       prisma.world.count(),
-      prisma.storySession.count(),
       prisma.character.count(),
-      prisma.world.findMany({ select: { genre: true }, distinct: ['genre'] })
+      prisma.novel.count({ where: { isPublished: true } }),
+      prisma.novel.count({ where: { isPublished: true, isFullTextAvailable: true } }),
+      prisma.chapter.count({ where: { isPublished: true } }),
+      prisma.novel.findMany({ where: { isPublished: true }, select: { genre: true }, distinct: ['genre'] })
     ])
 
     res.json({
       totalWorlds,
-      totalStories,
       totalCharacters,
-      totalGenres: genreResult.length
+      totalBooks,
+      totalReadableBooks,
+      totalChapters,
+      totalGenres: Math.max(genreResult.length, 1)
     })
   } catch (error) {
     console.error('❌ Error fetching world stats:', error)
@@ -64,23 +83,24 @@ router.get('/stats', async (_req: Request, res: Response) => {
   }
 })
 
-// ─── GET /:id — Get single world with creator and character count ──────
+// ─── GET /:id — Get single realm with creator and characters ──────
 router.get('/:id', async (req: Request, res: Response) => {
   try {
     const id = String(req.params.id)
+    const existing = await prisma.world.findUnique({ where: { id } })
+    if (!existing) {
+      res.status(404).json({ error: 'World not found' })
+      return
+    }
+
     const world = await prisma.world.update({
       where: { id },
       data: { views: { increment: 1 } },
       include: {
         creator: { select: { id: true, name: true, avatarUrl: true } },
-        characters: true,
-        _count: { select: { storySessions: true } }
+        characters: true
       }
     })
-
-    if (!world) {
-      return res.status(404).json({ error: 'World not found' })
-    }
 
     res.json(world)
   } catch (error) {
@@ -89,33 +109,69 @@ router.get('/:id', async (req: Request, res: Response) => {
   }
 })
 
-// ─── POST / — Create a new world with AI lore and image ──────
-router.post('/', async (req: Request, res: Response) => {
+// ─── POST / — Create an editorial/curated realm ──────
+router.post('/', optionalAuth, worldCreateRateLimiter, async (req: Request, res: Response) => {
   try {
-    const { name, genre, premise, creatorId } = req.body
+    const {
+      name,
+      genre,
+      premise,
+      lore,
+      creatorId: bodyCreatorId,
+      initialCharacterName,
+      initialCharacterRole,
+      heroImageUrl
+    } = req.body || {}
 
+    const creatorId = req.authUser?.id || bodyCreatorId
     if (!name || !genre || !premise || !creatorId) {
-      return res.status(400).json({ error: 'name, genre, premise, and creatorId are required' })
+      res.status(400).json({ error: 'name, genre, premise, and creatorId are required' })
+      return
     }
 
-    // Generate lore & image in parallel
-    const [loreData, imageData] = await Promise.all([
-      generateWorldLore(name, genre, premise),
-      generateWorldImage(`${name} ${genre} ${premise}`)
-    ])
+    let creator = await prisma.user.findUnique({ where: { id: String(creatorId) } })
+    if (!creator) {
+      creator = await prisma.user.create({
+        data: {
+          id: String(creatorId),
+          email: `${String(creatorId)}@aetherius.realm`,
+          name: 'Realm Chronicler'
+        }
+      })
+    }
+
+    const cleanName = sanitizeText(name, 120)
+    const cleanGenre = sanitizeText(genre, 80)
+    const cleanPremise = sanitizeText(premise, 2000)
+    const cleanLore = sanitizeText(lore || cleanPremise, 3000)
 
     const world = await prisma.world.create({
       data: {
-        name,
-        genre,
-        premise,
-        lore: loreData.lore,
-        cosmicRules: JSON.stringify(loreData.cosmicRules),
-        heroImageUrl: imageData.imageUrl,
-        creatorId
+        name: cleanName,
+        genre: cleanGenre,
+        premise: cleanPremise,
+        lore: cleanLore,
+        heroImageUrl: heroImageUrl || '/assets/dark-fantasy/cover-1.jpg',
+        creatorId: creator.id,
+        ...(initialCharacterName
+          ? {
+              characters: {
+                create: [
+                  {
+                    name: sanitizeText(initialCharacterName, 100),
+                    role: sanitizeText(initialCharacterRole || 'Sovereign Warden', 100),
+                    background: `Founding figure of ${cleanName}.`,
+                    physicalAppearance: 'Cloaked in obsidian and gold vestments.',
+                    personalityTraits: JSON.stringify(['Vigilant', 'Resolute'])
+                  }
+                ]
+              }
+            }
+          : {})
       },
       include: {
-        creator: { select: { id: true, name: true, avatarUrl: true } }
+        creator: { select: { id: true, name: true, avatarUrl: true } },
+        characters: true
       }
     })
 
@@ -126,7 +182,7 @@ router.post('/', async (req: Request, res: Response) => {
   }
 })
 
-// ─── POST /:id/like — Like a world ──────
+// ─── POST /:id/like — Like a realm ──────
 router.post('/:id/like', async (req: Request, res: Response) => {
   try {
     const id = String(req.params.id)
@@ -157,23 +213,24 @@ router.get('/:id/characters', async (req: Request, res: Response) => {
 })
 
 // ─── POST /:id/characters — Create character in world ──────
-router.post('/:id/characters', async (req: Request, res: Response) => {
+router.post('/:id/characters', optionalAuth, async (req: Request, res: Response) => {
   try {
     const worldId = String(req.params.id)
-    const { name, role, background, physicalAppearance, personalityTraits, avatarUrl } = req.body
+    const { name, role, background, physicalAppearance, personalityTraits, avatarUrl } = req.body || {}
 
     if (!name || !role) {
-      return res.status(400).json({ error: 'name and role are required' })
+      res.status(400).json({ error: 'name and role are required' })
+      return
     }
 
     const character = await prisma.character.create({
       data: {
         worldId,
-        name,
-        role,
-        background: background || '',
-        physicalAppearance: physicalAppearance || '',
-        personalityTraits: JSON.stringify(personalityTraits || []),
+        name: sanitizeText(name, 100),
+        role: sanitizeText(role, 100),
+        background: sanitizeText(background || '', 1000),
+        physicalAppearance: sanitizeText(physicalAppearance || '', 1000),
+        personalityTraits: JSON.stringify(Array.isArray(personalityTraits) ? personalityTraits : []),
         avatarUrl: avatarUrl || null
       }
     })

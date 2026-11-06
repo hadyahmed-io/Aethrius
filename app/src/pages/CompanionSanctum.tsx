@@ -1,40 +1,81 @@
 // ══════════════════════════════════════════════════════════════
 // THE ETERNAL COMPANION — Sanctum Dashboard
 // ══════════════════════════════════════════════════════════════
-// A sacred personal space representing the Companion's mind.
-// Contains: Form, Archetype, Affinity, Personality, Memory Graph,
-// Book of Eternal Memories, Legacy Timeline, and Insights.
+// Pure 2D Classical Sanctum — No 3D Holograms
+// Form, Archetype, Affinity, Personality, Memory Graph,
+// Book of Eternal Memories, and Bond Rituals.
 // ══════════════════════════════════════════════════════════════
 
 import { useState, useEffect, useRef } from 'react'
-import { useNavigate, Link } from 'react-router'
+import { Link } from 'react-router'
 import {
   ArrowLeft,
   BookOpen,
   Brain,
-  Clock,
   Heart,
   Sparkles,
   Star,
-  Eye,
   Feather,
   Compass,
-  Shield,
-  Zap,
-  Volume2
+  Volume2,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-import { companionApi, type Companion, type CompanionMemory, type CompanionActivity } from '../lib/api'
+import { companionApi, type Companion } from '../lib/api'
 import NavigationHeader from '../components/NavigationHeader'
 
-const SPECIES_ICONS: Record<string, { icon: string; color: string; image: string; title: string }> = {
-  COSMIC_RAVEN: { icon: '🪶', color: '#8B5CF6', image: '/assets/raven-epic.jpg', title: 'Cosmic Raven' },
-  STAR_FALCON: { icon: '🦅', color: '#F59E0B', image: '/assets/falcon-epic.jpg', title: 'Star Falcon' },
-  ETHEREAL_OWL: { icon: '🦉', color: '#60A5FA', image: '/assets/owl-epic.jpg', title: 'Ethereal Owl' },
-  CELESTIAL_PHOENIX: { icon: '🔥', color: '#EF4444', image: '/assets/phoenix-epic.jpg', title: 'Celestial Phoenix' },
-  EMBER_PHOENIX: { icon: '🔥', color: '#EF4444', image: '/assets/phoenix-epic.jpg', title: 'Celestial Phoenix' },
-  VOID_SWALLOW: { icon: '🕊️', color: '#2EE6A6', image: '/assets/swallow-epic.jpg', title: 'Void Swallow' },
-  COSMIC_SWALLOW: { icon: '🕊️', color: '#2EE6A6', image: '/assets/swallow-epic.jpg', title: 'Void Swallow' },
+const SPECIES_ICONS: Record<
+  string,
+  { icon: string; color: string; image: string; title: string; subtitle: string }
+> = {
+  CELESTIAL_PHOENIX: {
+    icon: '🔥',
+    color: '#EF4444',
+    image: '/assets/phoenix-epic.jpg',
+    title: 'Celestial Phoenix',
+    subtitle: 'Empyrean Fire Sovereign',
+  },
+  EMBER_PHOENIX: {
+    icon: '🔥',
+    color: '#EF4444',
+    image: '/assets/phoenix-epic.jpg',
+    title: 'Celestial Phoenix',
+    subtitle: 'Empyrean Fire Sovereign',
+  },
+  COSMIC_RAVEN: {
+    icon: '🪶',
+    color: '#8B5CF6',
+    image: '/assets/raven-epic.jpg',
+    title: 'Cosmic Raven',
+    subtitle: 'Shadow Keeper of Millennia',
+  },
+  STAR_FALCON: {
+    icon: '🦅',
+    color: '#F59E0B',
+    image: '/assets/falcon-epic.jpg',
+    title: 'Star Falcon',
+    subtitle: 'Solar Guardian of the Void',
+  },
+  ETHEREAL_OWL: {
+    icon: '🦉',
+    color: '#60A5FA',
+    image: '/assets/owl-epic.png',
+    title: 'Ethereal Owl',
+    subtitle: 'Mystical Moonlit Guardian of Still Waters',
+  },
+  VOID_SWALLOW: {
+    icon: '🕊️',
+    color: '#2EE6A6',
+    image: '/assets/swallow-epic.jpg',
+    title: 'Void Swallow',
+    subtitle: 'Astral Windstrider',
+  },
+  COSMIC_SWALLOW: {
+    icon: '🕊️',
+    color: '#2EE6A6',
+    image: '/assets/swallow-epic.jpg',
+    title: 'Void Swallow',
+    subtitle: 'Astral Windstrider',
+  },
 }
 
 const AFFINITY_NAMES: Record<number, string> = {
@@ -43,17 +84,16 @@ const AFFINITY_NAMES: Record<number, string> = {
   3: 'Astral Tether',
   4: 'Soul Resonance',
   5: 'Eternal Harmony',
-  6: 'Cosmic Unity'
+  6: 'Cosmic Unity',
 }
 
 export default function CompanionSanctum() {
   const { user } = useAuth()
-  const navigate = useNavigate()
   const [companion, setCompanion] = useState<Companion | null>(null)
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState<'overview' | 'mind' | 'memories' | 'activities'>('overview')
   const [activeActivity, setActiveActivity] = useState<string | null>(null)
-  const [selectedNode, setSelectedNode] = useState<any | null>(null)
+  const [transmuting, setTransmuting] = useState(false)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
 
   useEffect(() => {
@@ -63,90 +103,126 @@ export default function CompanionSanctum() {
   const loadCompanion = async () => {
     setLoading(true)
     const userId = user?.id || 'dev-user-id'
-    const res = await companionApi.getSanctum(userId)
-    if (res.data) {
-      setCompanion(res.data)
-    } else {
-      // Fallback default dev companion
-      setCompanion({
-        id: 'dev-comp',
-        userId,
-        name: 'Corvus',
-        species: 'COSMIC_RAVEN',
-        speciesTitle: 'Ancient Cosmic Raven',
-        visualForm: 'BIRD',
-        affinityLevel: 3,
-        experience: 280,
-        curiosity: 35,
-        warmth: 25,
-        melancholy: 20,
-        courage: 30,
-        wisdom: 45,
-        playfulness: 20,
-        protectiveness: 30,
-        mystery: 40,
-        memories: [
-          {
-            id: 'm1',
-            type: 'RITUAL',
-            title: 'The Celestial Awakening',
-            summary: 'Descended from the starlight void, sealing an eternal covenant in the stardust sea.',
-            sentiment: 'REVERENT',
-            createdAt: '2026-06-13T10:00:00Z'
-          },
-          {
-            id: 'm2',
-            type: 'DISCOVERY',
-            title: 'Charted the Stardust Nexus',
-            summary: 'Guided the traveler through the obsidian spires and ancient floating libraries.',
-            sentiment: 'WARM',
-            createdAt: '2026-06-14T14:30:00Z'
-          },
-          {
-            id: 'm3',
-            type: 'BOND',
-            title: 'Resonance of Twilight',
-            summary: 'Listened to the quiet hum of the astral horizon together during the solar eclipse.',
-            sentiment: 'INTREPID',
-            createdAt: '2026-06-15T18:45:00Z'
-          }
-        ],
-        activities: [
-          {
-            id: 'a1',
-            type: 'STARGAZING',
-            description: 'Observed alignment of twin silver moons from the Sanctum balcony.',
-            affinityGained: 20,
-            createdAt: '2026-06-15T20:00:00Z'
-          },
-          {
-            id: 'a2',
-            type: 'LORE_WEAVING',
-            description: 'Decoded the ancient glyphs of the First Architects.',
-            affinityGained: 15,
-            createdAt: '2026-06-16T12:00:00Z'
-          }
-        ]
-      })
+    try {
+      const res = await companionApi.getSanctum(userId)
+      if (res.data) {
+        setCompanion(res.data)
+      } else {
+        // Fallback default dev companion
+        setCompanion({
+          id: 'dev-comp',
+          userId,
+          name: 'Nocturna',
+          species: 'ETHEREAL_OWL',
+          speciesTitle: 'Ethereal Owl',
+          visualForm: 'BIRD',
+          affinityLevel: 3,
+          experience: 280,
+          curiosity: 45,
+          warmth: 35,
+          melancholy: 20,
+          courage: 30,
+          wisdom: 50,
+          playfulness: 25,
+          protectiveness: 40,
+          mystery: 48,
+          memories: [
+            {
+              id: 'm1',
+              type: 'RITUAL',
+              title: 'The Celestial Awakening',
+              summary: 'Descended from the starlight void, sealing an eternal covenant in the stardust sea.',
+              sentiment: 'REVERENT',
+              createdAt: '2026-06-13T10:00:00Z',
+            },
+            {
+              id: 'm2',
+              type: 'DISCOVERY',
+              title: 'Charted the Stardust Nexus',
+              summary: 'Guided the traveler through the obsidian spires and ancient floating libraries.',
+              sentiment: 'WARM',
+              createdAt: '2026-06-14T14:30:00Z',
+            },
+            {
+              id: 'm3',
+              type: 'BOND',
+              title: 'Resonance of Twilight',
+              summary: 'Listened to the quiet hum of the astral horizon together during the solar eclipse.',
+              sentiment: 'INTREPID',
+              createdAt: '2026-06-15T18:45:00Z',
+            },
+          ],
+          activities: [
+            {
+              id: 'a1',
+              type: 'STARGAZING',
+              description: 'Observed alignment of twin silver moons from the Sanctum balcony.',
+              affinityGained: 20,
+              createdAt: '2026-06-15T20:00:00Z',
+            },
+            {
+              id: 'a2',
+              type: 'LORE_WEAVING',
+              description: 'Decoded the ancient glyphs of the First Architects.',
+              affinityGained: 15,
+              createdAt: '2026-06-16T12:00:00Z',
+            },
+          ],
+        })
+      }
+    } catch {
+      // Keep fallback
+    } finally {
+      setLoading(false)
     }
-    setLoading(false)
   }
 
   const playBirdSound = () => {
     try {
-      const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)()
+      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext
+      const audioCtx = new AudioCtx()
       const osc = audioCtx.createOscillator()
       const gain = audioCtx.createGain()
-      osc.type = 'sawtooth'
-      osc.frequency.setValueAtTime(320, audioCtx.currentTime)
-      osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.4)
-      gain.gain.setValueAtTime(0.12, audioCtx.currentTime)
-      gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.5)
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(440, audioCtx.currentTime)
+      osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.3)
+      gain.gain.setValueAtTime(0.14, audioCtx.currentTime)
+      gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.45)
       osc.connect(gain)
       gain.connect(audioCtx.destination)
       osc.start()
-      osc.stop(audioCtx.currentTime + 0.5)
-    } catch (e) {}
+      osc.stop(audioCtx.currentTime + 0.45)
+    } catch {}
+  }
+
+  const handleSelectSpecies = async (specKey: string) => {
+    if (!companion || companion.species === specKey) return
+    setTransmuting(true)
+    playBirdSound()
+    try {
+      let updatedData = companion
+      if (companion.id && companion.id !== 'dev-comp') {
+        const res = await companionApi.updateSpecies(companion.id, specKey)
+        if (res.data) updatedData = res.data
+      }
+      const newComp = {
+        ...updatedData,
+        species: specKey,
+        speciesTitle: SPECIES_ICONS[specKey]?.title || specKey,
+      }
+      setCompanion(newComp)
+      window.dispatchEvent(new CustomEvent('companion-bonded', { detail: newComp }))
+    } catch {
+      const newComp = {
+        ...companion,
+        species: specKey,
+        speciesTitle: SPECIES_ICONS[specKey]?.title || specKey,
+      }
+      setCompanion(newComp)
+      window.dispatchEvent(new CustomEvent('companion-bonded', { detail: newComp }))
+    } finally {
+      setTransmuting(false)
+    }
   }
 
   const handlePerformActivity = async (type: string, desc: string, exp: number) => {
@@ -154,15 +230,17 @@ export default function CompanionSanctum() {
     setActiveActivity(type)
     playBirdSound()
 
-    await companionApi.recordActivity({
-      companionId: companion.id,
-      type,
-      description: desc,
-      affinityGained: exp
-    })
-
-    await loadCompanion()
-    setTimeout(() => setActiveActivity(null), 1200)
+    try {
+      await companionApi.recordActivity({
+        companionId: companion.id,
+        type,
+        description: desc,
+        affinityGained: exp,
+      })
+      await loadCompanion()
+    } finally {
+      setTimeout(() => setActiveActivity(null), 1200)
+    }
   }
 
   // Draw Mind Memory Graph Canvas
@@ -189,7 +267,7 @@ export default function CompanionSanctum() {
       return {
         ...m,
         x: w / 2 + Math.cos(angle) * radius,
-        y: h / 2 + Math.sin(angle) * radius
+        y: h / 2 + Math.sin(angle) * radius,
       }
     })
 
@@ -255,7 +333,7 @@ export default function CompanionSanctum() {
     )
   }
 
-  const speciesInfo = SPECIES_ICONS[companion.species] || SPECIES_ICONS.COSMIC_RAVEN
+  const speciesInfo = SPECIES_ICONS[companion.species] || SPECIES_ICONS.ETHEREAL_OWL
   const level = companion.affinityLevel || 1
   const expInLevel = (companion.experience || 0) % 100
 
@@ -263,7 +341,7 @@ export default function CompanionSanctum() {
     { key: 'overview' as const, label: 'Overview', icon: Star },
     { key: 'mind' as const, label: 'Mind Constellation', icon: Brain },
     { key: 'memories' as const, label: 'Memory Ledger', icon: BookOpen },
-    { key: 'activities' as const, label: 'Bond Rituals', icon: Sparkles }
+    { key: 'activities' as const, label: 'Bond Rituals', icon: Sparkles },
   ]
 
   return (
@@ -287,32 +365,79 @@ export default function CompanionSanctum() {
           </span>
         </div>
 
-        {/* Hero Section: Glowing 2D Circular Portrait & Title */}
+        {/* Hero Section: Pure 2D Classical Portrait Frame */}
         <div className="flex flex-col items-center text-center mb-10">
-          <div className="relative group cursor-pointer" onClick={playBirdSound}>
-            {/* Glowing outer orbit rings */}
+          <div className="relative group">
+            {/* Glowing outer aura keyed to companion color */}
             <div
-              className="absolute -inset-4 rounded-full blur-2xl opacity-40 group-hover:opacity-75 transition-opacity duration-700 animate-pulse"
+              className="absolute -inset-8 rounded-3xl blur-3xl opacity-40 group-hover:opacity-75 transition-opacity duration-700 animate-pulse pointer-events-none"
               style={{ backgroundColor: speciesInfo.color }}
             />
-            <div
-              className="absolute -inset-1 rounded-full border border-dashed border-[#C8A24A]/40 animate-[spin_40s_linear_infinite]"
-            />
 
-            {/* Glowing 2D Circular Portrait Frame (w-56 h-56) */}
-            <div className="w-56 h-56 rounded-full p-1.5 bg-gradient-to-b from-[#C8A24A]/80 via-[#C8A24A]/30 to-transparent shadow-[0_0_50px_rgba(0,0,0,0.9)] relative overflow-hidden">
-              <img
-                src={speciesInfo.image}
-                alt={companion.name}
-                className="w-full h-full rounded-full object-cover group-hover:scale-105 transition-transform duration-500"
-              />
-              <div className="absolute inset-0 rounded-full bg-gradient-to-t from-[#050508]/80 via-transparent to-transparent" />
-              <div className="absolute bottom-3 left-0 right-0 flex items-center justify-center">
-                <span className="p-1 rounded-full bg-[#050508]/70 border border-[#C8A24A]/40 text-stone-white">
-                  <Volume2 size={13} className="text-[#C8A24A]" />
-                </span>
+            {/* 2D Portrait Card */}
+            <div
+              className="w-72 h-88 sm:w-80 sm:h-96 rounded-3xl p-2 bg-gradient-to-b from-[#161B2A]/90 via-[#0B0F1A]/95 to-[#050508] border border-[#C8A24A]/40 shadow-[0_20px_70px_rgba(0,0,0,0.95)] relative overflow-hidden cursor-pointer group"
+              onClick={playBirdSound}
+              title="Click to echo familiar call"
+            >
+              <div className="w-full h-full rounded-2xl overflow-hidden relative">
+                <img
+                  src={speciesInfo.image}
+                  alt={companion.name}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#050508]/90 via-transparent to-black/30" />
+
+                {/* Audio call trigger button */}
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    playBirdSound()
+                  }}
+                  title="Echo Familiar Cry"
+                  className="absolute top-3.5 right-3.5 p-2 rounded-full bg-[#050508]/80 border border-[#C8A24A]/40 text-[#C8A24A] hover:bg-[#C8A24A]/20 transition-all z-20 cursor-pointer shadow-lg"
+                >
+                  <Volume2 size={15} />
+                </button>
+
+                {/* Bottom Card Identity Banner */}
+                <div className="absolute bottom-4 left-4 right-4 text-left">
+                  <span
+                    className="font-mono text-[10px] uppercase tracking-widest font-semibold block"
+                    style={{ color: speciesInfo.color }}
+                  >
+                    {speciesInfo.subtitle}
+                  </span>
+                  <span className="font-display text-lg text-stone-white font-semibold">
+                    {companion.name}
+                  </span>
+                </div>
               </div>
             </div>
+          </div>
+
+          {/* Form Transmutation Quick Selector */}
+          <div className="flex flex-wrap items-center justify-center gap-2 mt-6 p-1.5 rounded-2xl bg-[#0B0F1E]/60 border border-stone-grey/20 max-w-md">
+            {Object.entries(SPECIES_ICONS)
+              .filter(([k]) => !k.startsWith('EMBER') && !k.startsWith('COSMIC_SW'))
+              .map(([key, s]) => {
+                const isActive = companion.species === key
+                return (
+                  <button
+                    key={key}
+                    disabled={transmuting}
+                    onClick={() => handleSelectSpecies(key)}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono transition-all cursor-pointer ${
+                      isActive
+                        ? 'bg-[#C8A24A]/20 border border-[#C8A24A] text-[#C8A24A] shadow-[0_0_12px_rgba(200,162,74,0.3)]'
+                        : 'border border-transparent text-sand/60 hover:text-stone-white hover:border-stone-grey/30'
+                    }`}
+                  >
+                    <span>{s.icon}</span>
+                    <span>{s.title.split(' ')[1] || s.title}</span>
+                  </button>
+                )
+              })}
           </div>
 
           {/* Name & Title */}
@@ -394,7 +519,7 @@ export default function CompanionSanctum() {
                   { label: 'Curiosity', val: companion.curiosity, color: '#2EE6A6' },
                   { label: 'Protectiveness', val: companion.protectiveness, color: '#60A5FA' },
                   { label: 'Playfulness', val: companion.playfulness, color: '#EC4899' },
-                  { label: 'Melancholy', val: companion.melancholy, color: '#94A3B8' }
+                  { label: 'Melancholy', val: companion.melancholy, color: '#94A3B8' },
                 ].map((attr) => (
                   <div key={attr.label}>
                     <div className="flex justify-between font-mono text-xs mb-1">
@@ -426,8 +551,8 @@ export default function CompanionSanctum() {
                 </p>
                 <div className="grid grid-cols-2 gap-3 pt-4 border-t border-stone-grey/15 font-mono text-xs">
                   <div className="p-3 rounded-lg bg-stone-grey/10">
-                    <span className="block text-stone-grey text-[10px] uppercase">Visual Form</span>
-                    <span className="text-stone-white font-semibold">{companion.visualForm}</span>
+                    <span className="block text-stone-grey text-[10px] uppercase">Archetype</span>
+                    <span className="text-stone-white font-semibold">{speciesInfo.title}</span>
                   </div>
                   <div className="p-3 rounded-lg bg-stone-grey/10">
                     <span className="block text-stone-grey text-[10px] uppercase">Total Memories</span>
@@ -524,7 +649,7 @@ export default function CompanionSanctum() {
                 { type: 'MEDITATION', name: 'Celestial Meditation', desc: 'Sync breath with cosmic pulse', exp: 15, icon: Feather },
                 { type: 'STARGAZING', name: 'Stargazing at Terrace', desc: 'Read constellations in silence', exp: 20, icon: Star },
                 { type: 'LORE_WEAVING', name: 'Lore Weaving', desc: 'Inscribe ancient tales into runes', exp: 25, icon: BookOpen },
-                { type: 'FLIGHT', name: 'Astral Flight', desc: 'Soar through the stardust clouds', exp: 30, icon: Compass }
+                { type: 'FLIGHT', name: 'Astral Flight', desc: 'Soar through the stardust clouds', exp: 30, icon: Compass },
               ].map((act) => {
                 const Icon = act.icon
                 const isPerforming = activeActivity === act.type

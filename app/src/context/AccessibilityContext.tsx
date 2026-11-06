@@ -18,7 +18,9 @@ const AccessibilityContext = createContext<AccessibilityContextType | undefined>
 
 export function AccessibilityProvider({ children }: { children: ReactNode }) {
   const [reducedMotion, setReducedMotion] = useState<boolean>(() => {
-    return localStorage.getItem('aetherius_reduced_motion') === 'true'
+    const stored = localStorage.getItem('aetherius_reduced_motion')
+    if (stored !== null) return stored === 'true'
+    return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   })
   const [lowAtmosphere, setLowAtmosphere] = useState<boolean>(() => {
     return localStorage.getItem('aetherius_low_atmosphere') === 'true'

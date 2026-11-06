@@ -1,8 +1,8 @@
 {
   "name": "aetherius",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "The Infinite Living Archive — Full-Stack AI Storytelling Platform & Living World Simulator",
+  "description": "AETHERIUS — The Infinite Living Archive | Premium Digital Reading Platform, Public-Domain Literature Archive & Virtual Companion Ecosystem",
   "author": "Hady Ahmed (https://github.com/hadyahmed-io)",
   "license": "MIT",
   "scripts": {
@@ -10,6 +10,8 @@
     "dev:server": "npm --prefix server run dev",
     "dev:app": "npm --prefix app run dev -- --host 0.0.0.0 --port 3002",
     "build": "npm --prefix server run build && npm --prefix app run build",
+    "typecheck": "npm --prefix server run typecheck && npm --prefix app run typecheck",
+    "test": "npm --prefix server test",
     "db:push": "npm --prefix server run db:push",
     "db:seed": "npm --prefix server run db:seed"
   }

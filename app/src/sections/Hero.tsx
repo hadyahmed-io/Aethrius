@@ -30,101 +30,92 @@ export default function Hero() {
     const chars = contentRef.current.querySelectorAll('.hero-char')
     const fades = contentRef.current.querySelectorAll('.hero-fade')
 
-    // Eyebrow chars
     tl.fromTo(
       chars,
       { opacity: 0, y: 30 },
       { opacity: 1, y: 0, duration: 0.5, stagger: 0.03, ease: 'power3.out' },
-      0.5
+      0.3
     )
 
-    // Subtitle and CTAs
     tl.fromTo(
       fades,
       { opacity: 0, y: 20 },
-      { opacity: 1, y: 0, duration: 0.6, stagger: 0.2, ease: 'power2.out' },
-      1.0
+      { opacity: 1, y: 0, duration: 0.6, stagger: 0.18, ease: 'power2.out' },
+      0.6
     )
 
-    // Scroll indicator
-    tl.fromTo(
-      '.scroll-ind',
-      { opacity: 0 },
-      { opacity: 1, duration: 0.5 },
-      1.8
-    )
-
-    return () => { tl.kill() }
+    return () => {
+      tl.kill()
+    }
   }, [ready])
 
   const handlePortalTransition = (target: string) => {
-    // Fire the Three.js camera warp zoom-in animation
     window.dispatchEvent(new CustomEvent('hero-warp'))
-    
-    // Zoom/fade content out
+
     if (contentRef.current) {
       gsap.to(contentRef.current, {
         opacity: 0,
-        scale: 0.92,
-        duration: 1.5,
-        ease: 'power3.inOut'
+        scale: 0.94,
+        duration: 0.9,
+        ease: 'power3.inOut',
       })
     }
 
-    // Delay navigation so the animation can play fully
     setTimeout(() => {
       navigate(target)
-    }, 1800)
+    }, 950)
   }
 
   return (
     <section
       id="hero"
       ref={sectionRef}
-      className="relative w-full min-h-[140dvh] flex items-center justify-center overflow-hidden bg-void-black"
+      className="relative w-full min-h-[115dvh] flex items-center justify-center overflow-hidden bg-[#070709]"
     >
       {/* 3D Celestial Orb & Library Scene */}
       {!isMobile && <Hero3DScene />}
 
-      {/* Background gradient */}
+      {/* Atmospheric Vignette & Radial Glow */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
-          background: 'radial-gradient(ellipse 80% 60% at 50% 50%, rgba(16, 22, 37, 0.45) 0%, rgba(7, 9, 15, 0) 100%)',
+          background:
+            'radial-gradient(ellipse 80% 60% at 50% 45%, rgba(200, 162, 74, 0.08) 0%, rgba(11, 13, 20, 0.65) 55%, rgba(7, 7, 9, 0.96) 100%)',
           zIndex: 1,
         }}
       />
 
-      {/* Bottom fog */}
+      {/* Bottom transition fog */}
       <div
-        className="absolute bottom-0 left-0 right-0 h-[20vh] pointer-events-none"
+        className="absolute bottom-0 left-0 right-0 h-[22vh] pointer-events-none"
         style={{
-          background: 'linear-gradient(180deg, transparent 0%, rgba(7, 9, 15, 0.98) 100%)',
+          background: 'linear-gradient(180deg, transparent 0%, #070709 100%)',
           zIndex: 1,
         }}
       />
 
       {/* Content */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center pt-24 pb-12 px-6" style={{ zIndex: 2 }}>
-        <div className="max-w-[1000px] mx-auto text-center will-change-transform" ref={contentRef}>
-          <p className="hero-fade font-mono text-[11px] md:text-[13px] uppercase tracking-[0.4em] text-cyan mb-8 drop-shadow-[0_0_12px_rgba(103,223,255,0.4)]">
-            [ 000 ] — THE LIVING ARCHIVE
+      <div
+        className="relative flex flex-col items-center justify-center pt-28 pb-16 px-6 w-full"
+        style={{ zIndex: 2 }}
+      >
+        <div className="max-w-[1040px] mx-auto text-center will-change-transform" ref={contentRef}>
+          <p className="hero-fade font-mono text-[11px] md:text-[12px] uppercase tracking-[0.38em] text-[#C8A24A] mb-5">
+            AETHERIUS — THE INFINITE LIVING ARCHIVE
           </p>
-          
-          <h1 className="hero-fade font-display text-[36px] sm:text-[48px] md:text-[56px] lg:text-[80px] xl:text-[105px] leading-[1.05] text-stone-white mb-6 sm:mb-8 tracking-wide">
-            ENTER THE <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D5B26C] via-[#E8D190] to-[#D5B26C] relative inline-block">
-              LIVING ARCHIVE
-              <span className="absolute inset-0 bg-gradient-to-r from-transparent via-[#E8D190] to-transparent mix-blend-overlay opacity-50 blur-[8px]" />
+
+          <h1 className="hero-fade font-display text-[38px] sm:text-[52px] md:text-[68px] lg:text-[86px] leading-[1.04] text-[#E2D9C8] mb-6 tracking-wide">
+            AETHERIUS
+            <span className="block text-[22px] sm:text-[32px] md:text-[42px] lg:text-[52px] mt-3 text-transparent bg-clip-text bg-gradient-to-r from-[#C8A24A] via-[#E2D9C8] to-[#C8A24A]">
+              Living Worlds, Not Static Texts.
             </span>
           </h1>
-          
-          <p className="hero-fade font-body text-[16px] md:text-[19px] text-sand max-w-[660px] mx-auto mb-12 opacity-85 leading-relaxed font-light">
-            Enter the Archive. Leave Reality. <br />
-            A sacred cosmic machine built to preserve chronicles and realities woven by artificial intelligence.
+
+          <p className="hero-fade font-body text-[15px] md:text-[18px] text-[#E2D9C8]/80 max-w-[700px] mx-auto mb-10 leading-relaxed font-light">
+            Step inside an ancient cosmic sanctuary uniting unabridged public-domain literature from Project Gutenberg and Open Library with atmospheric soundscapes, interactive realms, and celestial companion bonds.
           </p>
-          
-          <div className="hero-fade flex flex-col sm:flex-row items-center justify-center gap-6 w-full sm:w-auto">
+
+          <div className="hero-fade flex flex-col sm:flex-row items-center justify-center gap-5 w-full sm:w-auto">
             <ArcaneButton
               onClick={() => handlePortalTransition('/library')}
               large
@@ -134,14 +125,14 @@ export default function Hero() {
             >
               ENTER THE ARCHIVE
             </ArcaneButton>
-            
+
             <ArcaneButton
-              onClick={() => handlePortalTransition('/library')}
+              onClick={() => handlePortalTransition('/world-map')}
               large
               variant="secondary"
               onMouseEnter={() => AudioSFXManager.playMysticHover()}
             >
-              SEEK THE CHRONICLES
+              EXPLORE THE REALMS
             </ArcaneButton>
           </div>
         </div>
@@ -149,4 +140,3 @@ export default function Hero() {
     </section>
   )
 }
-

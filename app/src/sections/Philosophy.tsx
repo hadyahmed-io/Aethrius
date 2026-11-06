@@ -42,9 +42,8 @@ export default function Philosophy() {
           className="phil-animate opacity-0 mt-10" 
         />
 
-
-        <p className="phil-animate font-body text-[20px] font-light leading-[1.8] text-sand max-w-[640px] mt-10 opacity-0">
-          The AI does not simply generate text. It creates living civilizations, emotional characters, dynamic timelines, evolving political systems, ancient lore, tragic histories, philosophical conflicts, and endless alternate futures. The user is not a reader. The user becomes part of the universe.
+        <p className="phil-animate font-body text-[18px] sm:text-[20px] font-light leading-[1.8] text-sand max-w-[680px] mt-10 opacity-0">
+          Literature is never merely static ink upon brittle parchment. It is an immortal realm of thought, philosophy, and untamed human imagination. Within Aetherius, centuries of timeless storytelling converge with atmospheric soundscapes, living companions, and sacred archives. You do not merely turn a page; you step across the threshold into a living world.
         </p>
       </div>
     </section>

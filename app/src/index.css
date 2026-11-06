@@ -4,64 +4,48 @@
 
 @layer base {
   :root {
-    --background: 228 35% 4%;     /* #07090F (void black) */
-    --foreground: 219 44% 94%;    /* #E8EDF7 (stone white) */
-    --card: 224 40% 10%;          /* #101625 (obsidian) */
-    --card-foreground: 219 44% 94%;
-    --popover: 224 40% 10%;
-    --popover-foreground: 219 44% 94%;
-    --primary: 40 58% 63%;        /* #D5B26C (ancient gold) */
-    --primary-foreground: 228 35% 4%;
-    --secondary: 224 25% 18%;     /* #2B2F3A (stone grey) */
-    --secondary-foreground: 219 44% 94%;
-    --muted: 224 25% 18%;
-    --muted-foreground: 216 14% 82%; /* #C9D0D9 (sand) */
-    --accent: 160 78% 54%;        /* #2EE6A6 (emerald) */
-    --accent-foreground: 228 35% 4%;
-    --destructive: 351 81% 38%;   /* #B0122A (crimson) */
-    --destructive-foreground: 219 44% 94%;
-    --border: 224 20% 20%;
-    --input: 224 20% 20%;
-    --ring: 40 58% 63%;
+    --background: 240 13% 3%;     /* #070709 (Obsidian Black) */
+    --foreground: 39 32% 84%;     /* #E2D9C8 (Ancient Parchment) */
+    --card: 227 29% 6%;           /* #0B0D14 (Deep Void) */
+    --card-foreground: 39 32% 84%;
+    --popover: 226 33% 10%;       /* #111522 (Shadow Slate) */
+    --popover-foreground: 39 32% 84%;
+    --primary: 42 54% 54%;        /* #C8A24A (Royal Gold) */
+    --primary-foreground: 240 13% 3%;
+    --secondary: 226 33% 10%;     /* #111522 (Shadow Slate) */
+    --secondary-foreground: 39 32% 84%;
+    --muted: 226 20% 16%;
+    --muted-foreground: 38 22% 76%;
+    --accent: 159 79% 54%;        /* #2EE6A6 (Spectral Emerald) */
+    --accent-foreground: 240 13% 3%;
+    --destructive: 351 81% 38%;   /* #B0122A (Dried Crimson) */
+    --destructive-foreground: 39 32% 92%;
+    --border: 225 20% 18%;
+    --input: 225 20% 18%;
+    --ring: 42 54% 54%;
     --radius: 0.75rem;
-    --sidebar-background: 228 35% 4%;
-    --sidebar-foreground: 219 44% 94%;
-    --sidebar-primary: 40 58% 63%;
-    --sidebar-primary-foreground: 228 35% 4%;
-    --sidebar-accent: 224 40% 10%;
-    --sidebar-accent-foreground: 219 44% 94%;
-    --sidebar-border: 224 20% 20%;
-    --sidebar-ring: 40 58% 63%;
   }
 
   .dark {
-    --background: 228 35% 4%;     /* #07090F (void black) */
-    --foreground: 219 44% 94%;    /* #E8EDF7 (stone white) */
-    --card: 224 40% 10%;          /* #101625 (obsidian) */
-    --card-foreground: 219 44% 94%;
-    --popover: 224 40% 10%;
-    --popover-foreground: 219 44% 94%;
-    --primary: 40 58% 63%;        /* #D5B26C (ancient gold) */
-    --primary-foreground: 228 35% 4%;
-    --secondary: 224 25% 18%;     /* #2B2F3A (stone grey) */
-    --secondary-foreground: 219 44% 94%;
-    --muted: 224 25% 18%;
-    --muted-foreground: 216 14% 82%;
-    --accent: 160 78% 54%;
-    --accent-foreground: 228 35% 4%;
+    --background: 240 13% 3%;
+    --foreground: 39 32% 84%;
+    --card: 227 29% 6%;
+    --card-foreground: 39 32% 84%;
+    --popover: 226 33% 10%;
+    --popover-foreground: 39 32% 84%;
+    --primary: 42 54% 54%;
+    --primary-foreground: 240 13% 3%;
+    --secondary: 226 33% 10%;
+    --secondary-foreground: 39 32% 84%;
+    --muted: 226 20% 16%;
+    --muted-foreground: 38 22% 76%;
+    --accent: 159 79% 54%;
+    --accent-foreground: 240 13% 3%;
     --destructive: 351 81% 38%;
-    --destructive-foreground: 219 44% 94%;
-    --border: 224 20% 20%;
-    --input: 224 20% 20%;
-    --ring: 40 58% 63%;
-    --sidebar-background: 228 35% 4%;
-    --sidebar-foreground: 219 44% 94%;
-    --sidebar-primary: 40 58% 63%;
-    --sidebar-primary-foreground: 228 35% 4%;
-    --sidebar-accent: 224 40% 10%;
-    --sidebar-accent-foreground: 219 44% 94%;
-    --sidebar-border: 224 20% 20%;
-    --sidebar-ring: 40 58% 63%;
+    --destructive-foreground: 39 32% 92%;
+    --border: 225 20% 18%;
+    --input: 225 20% 18%;
+    --ring: 42 54% 54%;
   }
 }
 
@@ -69,11 +53,72 @@
   * {
     @apply border-border;
   }
-  html, body {
-    background-color: #07090F;
-    color: #E8EDF7;
-    font-family: 'Inter', sans-serif;
+
+  html,
+  body {
+    background-color: #070709;
+    color: #E2D9C8;
+    font-family: 'Inter', 'Manrope', system-ui, sans-serif;
     min-height: 100vh;
     overflow-x: hidden;
+  }
+
+  *:focus-visible {
+    outline: 2px solid rgba(200, 162, 74, 0.75);
+    outline-offset: 2px;
+  }
+}
+
+/* Custom Archival Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #070709;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1c2233;
+  border-radius: 4px;
+  border: 1px solid rgba(200, 162, 74, 0.2);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2b334b;
+  border-color: rgba(200, 162, 74, 0.45);
+}
+
+/* Atmospheric Surface Utilities */
+.aether-panel {
+  background: linear-gradient(165deg, rgba(17, 21, 34, 0.82) 0%, rgba(11, 13, 20, 0.92) 100%);
+  border: 1px solid rgba(200, 162, 74, 0.16);
+  backdrop-filter: blur(16px);
+}
+
+.aether-panel-hover {
+  transition: border-color 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.aether-panel-hover:hover {
+  border-color: rgba(200, 162, 74, 0.42);
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.75), 0 0 25px rgba(200, 162, 74, 0.08);
+}
+
+.aether-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(200, 162, 74, 0.35) 50%, transparent 100%);
+}
+
+/* Accessibility: Honor Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

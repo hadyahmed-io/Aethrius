@@ -11,79 +11,180 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// ─── Users ────────────────────────────────
+// ─── Users & Authentication Sessions ─────────
 
 model User {
   id                   String   @id @default(uuid())
   email                String   @unique
+  googleId             String?  @unique
   name                 String?
   avatarUrl            String?
   subscriptionTier     String   @default("AWAKENED") // AWAKENED | ASCENDED | ARCHITECT
   stripeCustomerId     String?  @unique
   stripeSubscriptionId String?  @unique
   tokenBalance         Int      @default(50)
+  settings             String   @default("{}")
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
 
+  sessions             AuthSession[]
   worlds               World[]            @relation("CreatorWorlds")
-  storySessions        StorySession[]     @relation("UserSessions")
-  visualGenerations    VisualGeneration[]
   novels               Novel[]            @relation("AuthorNovels")
   companion            Companion?
+  readingProgress      ReadingProgress[]
+  bookmarks            Bookmark[]
+  favorites            Favorite[]
 }
 
-// ─── Novels & Chapters ──────────────────
+model AuthSession {
+  id           String   @id @default(uuid())
+  tokenHash    String   @unique
+  csrfToken    String
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userAgent    String?
+  ipAddress    String?
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+  lastActiveAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// ─── Books, Novels & Chapters (Unified Literary Archive) ─────
 
 model Novel {
-  id            String    @id @default(uuid())
-  title         String
-  synopsis      String
-  genre         String
-  coverImageUrl String?
-  views         Int       @default(0)
-  likes         Int       @default(0)
-  isPublished   Boolean   @default(false)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id                  String    @id @default(uuid())
+  title               String
+  synopsis            String
+  genre               String
+  coverImageUrl       String?
+  views               Int       @default(0)
+  likes               Int       @default(0)
+  isPublished         Boolean   @default(false)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
 
-  authorId      String
-  author        User      @relation("AuthorNovels", fields: [authorId], references: [id])
-  chapters      Chapter[]
+  // Provenance & External Book Metadata
+  authorName          String?
+  source              String    @default("AETHERIUS") // AETHERIUS | GUTENDEX | OPEN_LIBRARY | GUTENBERG
+  externalId          String?
+  sourceUrl           String?
+  language            String    @default("en")
+  publishedYear       Int?
+  isbn                String?
+  subjects            String    @default("[]")
+  license             String    @default("Author Original — Aetherius Archive")
+  attribution         String?
+  formats             String    @default("{}")
+  isFullTextAvailable Boolean   @default(true)
+  importStatus        String    @default("COMPLETED") // COMPLETED | IMPORTED | CATALOG_ONLY | PENDING | FAILED
+  importedAt          DateTime?
+
+  authorId            String
+  author              User      @relation("AuthorNovels", fields: [authorId], references: [id])
+  chapters            Chapter[]
+  readingProgress     ReadingProgress[]
+  bookmarks           Bookmark[]
+  favorites           Favorite[]
+
+  @@unique([source, externalId])
+  @@index([genre])
+  @@index([source])
+  @@index([isPublished])
 }
 
 model Chapter {
-  id            String   @id @default(uuid())
-  novelId       String
-  novel         Novel    @relation(fields: [novelId], references: [id], onDelete: Cascade)
-  chapterNumber Int
-  title         String
-  content       String
-  audioUrl      String?
-  isPublished   Boolean  @default(true)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id              String            @id @default(uuid())
+  novelId         String
+  novel           Novel             @relation(fields: [novelId], references: [id], onDelete: Cascade)
+  chapterNumber   Int
+  title           String
+  content         String
+  wordCount       Int               @default(0)
+  mood            String            @default("dark_fantasy")
+  audioUrl        String?
+  isPublished     Boolean           @default(true)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  readingProgress ReadingProgress[]
+  bookmarks       Bookmark[]
+
+  @@index([novelId, chapterNumber])
+}
+
+// ─── Reading Progress, Bookmarks & Favorites ─────────
+
+model ReadingProgress {
+  id               String   @id @default(uuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  novelId          String
+  novel            Novel    @relation(fields: [novelId], references: [id], onDelete: Cascade)
+  chapterId        String
+  chapter          Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  paragraphIndex   Int      @default(0)
+  scrollPercentage Float    @default(0)
+  completed        Boolean  @default(false)
+  shelfStatus      String   @default("READING") // READING | COMPLETED | WANT_TO_READ | ON_HOLD
+  rating           Int?
+  notes            String?
+  lastReadAt       DateTime @default(now())
+
+  @@unique([userId, novelId])
+  @@index([userId, shelfStatus])
+  @@index([userId, lastReadAt])
+}
+
+model Bookmark {
+  id             String   @id @default(uuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  novelId        String
+  novel          Novel    @relation(fields: [novelId], references: [id], onDelete: Cascade)
+  chapterId      String
+  chapter        Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  paragraphIndex Int      @default(0)
+  note           String?
+  excerpt        String?
+  createdAt      DateTime @default(now())
+
+  @@index([userId, novelId])
+}
+
+model Favorite {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  novelId   String
+  novel     Novel    @relation(fields: [novelId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, novelId])
+  @@index([userId])
 }
 
 // ─── Worlds & Characters ─────────────────
 
 model World {
-  id           String      @id @default(uuid())
-  name         String
-  genre        String
-  premise      String
-  lore         String
-  cosmicRules  String      @default("{}")
-  heroImageUrl String?
-  views        Int         @default(0)
-  likes        Int         @default(0)
-  isPublic     Boolean     @default(true)
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
+  id            String         @id @default(uuid())
+  name          String
+  genre         String
+  premise       String
+  lore          String
+  cosmicRules   String         @default("{}")
+  heroImageUrl  String?
+  views         Int            @default(0)
+  likes         Int            @default(0)
+  isPublic      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
 
-  creatorId    String
-  creator      User        @relation("CreatorWorlds", fields: [creatorId], references: [id])
-  characters   Character[]
-  storySessions StorySession[]
+  creatorId     String
+  creator       User           @relation("CreatorWorlds", fields: [creatorId], references: [id])
+  characters    Character[]
 }
 
 model Character {
@@ -100,77 +201,30 @@ model Character {
   updatedAt          DateTime @updatedAt
 }
 
-// ─── Story Sessions & Logs ───────────────
-
-model StorySession {
-  id            String     @id @default(uuid())
-  userId        String
-  user          User       @relation("UserSessions", fields: [userId], references: [id])
-  worldId       String
-  world         World      @relation(fields: [worldId], references: [id])
-  narratorStyle String     @default("CHRONICLER")
-  turnCount     Int        @default(0)
-  summaryMemory String?
-  isActive      Boolean    @default(true)
-  createdAt     DateTime   @default(now())
-  updatedAt     DateTime   @updatedAt
-
-  logs          StoryLog[]
-}
-
-model StoryLog {
-  id                 String       @id @default(uuid())
-  sessionId          String
-  session            StorySession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
-  turnNumber         Int
-  sender             String       // "user" | "narrator"
-  content            String
-  audioUrl           String?
-  worldStateChanges  String?
-  createdAt          DateTime     @default(now())
-}
-
-// ─── AI Visual Pipeline ──────────────────
-
-model VisualGeneration {
-  id        String   @id @default(uuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id])
-  prompt    String
-  phase     String   @default("PENDING") // PENDING | SKETCH | COLOR | DETAIL | FINAL
-  status    String   @default("PENDING") // PENDING | PROCESSING | COMPLETED | FAILED
-  sketchUrl String?
-  colorUrl  String?
-  detailUrl String?
-  finalUrl  String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
 // ─── Companions & Bonds ──────────────────
 
 model Companion {
-  id                 String              @id @default(uuid())
-  userId             String              @unique
-  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
-  name               String
-  species            String              @default("COSMIC_RAVEN")
-  visualForm         String              @default("BIRD")
-  affinityLevel      Int                 @default(1)
-  experience         Int                 @default(0)
-  curiosity          Int                 @default(20)
-  warmth             Int                 @default(20)
-  melancholy         Int                 @default(15)
-  courage            Int                 @default(20)
-  wisdom             Int                 @default(25)
-  playfulness        Int                 @default(20)
-  protectiveness     Int                 @default(20)
-  mystery            Int                 @default(25)
-  createdAt          DateTime            @default(now())
-  updatedAt          DateTime            @updatedAt
+  id             String              @id @default(uuid())
+  userId         String              @unique
+  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String
+  species        String              @default("COSMIC_RAVEN")
+  visualForm     String              @default("BIRD")
+  affinityLevel  Int                 @default(1)
+  experience     Int                 @default(0)
+  curiosity      Int                 @default(20)
+  warmth         Int                 @default(20)
+  melancholy     Int                 @default(15)
+  courage        Int                 @default(20)
+  wisdom         Int                 @default(25)
+  playfulness    Int                 @default(20)
+  protectiveness Int                 @default(20)
+  mystery        Int                 @default(25)
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
 
-  memories           CompanionMemory[]
-  activities         CompanionActivity[]
+  memories       CompanionMemory[]
+  activities     CompanionActivity[]
 }
 
 model CompanionMemory {

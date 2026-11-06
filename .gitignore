@@ -27,6 +27,7 @@ yarn-error.log*
 pnpm-debug.log*
 
 # Database & SQLite
+server/prisma/*.db
 server/prisma/*.db-journal
 server/prisma/*.db-shm
 server/prisma/*.db-wal
@@ -39,6 +40,13 @@ Thumbs.db
 *.swp
 *.swo
 
+# Large 3D Models & Assets
+app/public/models/
+server/public/models/
+*.obj
+*.glb
+
 # Scratch and Temporary files
 scratch/
 .system_generated/
+*.backup

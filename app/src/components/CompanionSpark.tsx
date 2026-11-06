@@ -53,7 +53,7 @@ const CELESTIAL_SPECIES: SpeciesChoice[] = [
     themes: ['Knowledge', 'Insight', 'Quiet Truth'],
     auraColor: '#60A5FA',
     description: 'Gliding noiselessly through midnight aether. Its luminescent feathers radiate ancient runic scripts visible only to the faithful.',
-    image: '/assets/owl-epic.jpg',
+    image: '/assets/owl-epic.png',
     soundNote: 260
   },
   {
@@ -162,22 +162,65 @@ export default function CompanionSpark({
 
     try {
       const res = await companionApi.sealBond({
-        userId: user?.id || 'dev-user-id',
+        userId: user?.id || 'me',
         companionName: companionName.trim(),
         species: selectedSpecies.id
       })
 
-      if (res.data) {
+      if (res.data?.companion) {
         setFirstWords(res.data.firstWords)
         setPhase('sealed')
+        window.dispatchEvent(new CustomEvent('companion-bonded', { detail: res.data.companion }))
       } else {
-        // Fallback default message
+        // Fallback local companion
+        const fallbackComp = {
+          id: `local-${Date.now()}`,
+          userId: user?.id || 'guest',
+          name: companionName.trim(),
+          species: selectedSpecies.id,
+          speciesTitle: selectedSpecies.name,
+          visualForm: 'BIRD',
+          affinityLevel: 1,
+          experience: 0,
+          curiosity: 25,
+          warmth: 25,
+          melancholy: 15,
+          courage: 20,
+          wisdom: 30,
+          playfulness: 20,
+          protectiveness: 20,
+          mystery: 25,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        }
         setFirstWords(`From this hour forth, I am ${companionName.trim()}. My wings shall guide you through the infinite archive.`)
         setPhase('sealed')
+        window.dispatchEvent(new CustomEvent('companion-bonded', { detail: fallbackComp }))
       }
     } catch (e) {
+      const fallbackComp = {
+        id: `local-${Date.now()}`,
+        userId: user?.id || 'guest',
+        name: companionName.trim(),
+        species: selectedSpecies.id,
+        speciesTitle: selectedSpecies.name,
+        visualForm: 'BIRD',
+        affinityLevel: 1,
+        experience: 0,
+        curiosity: 25,
+        warmth: 25,
+        melancholy: 15,
+        courage: 20,
+        wisdom: 30,
+        playfulness: 20,
+        protectiveness: 20,
+        mystery: 25,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      }
       setFirstWords(`The covenant is sealed. I awaken as ${companionName.trim()}.`)
       setPhase('sealed')
+      window.dispatchEvent(new CustomEvent('companion-bonded', { detail: fallbackComp }))
     } finally {
       setSealing(false)
     }
