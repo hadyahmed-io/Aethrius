@@ -9,6 +9,12 @@
 [![Prisma](https://img.shields.io/badge/Prisma-6.9-2EE6A6.svg)](https://www.prisma.io/)
 [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.4-38B2AC.svg)](https://tailwindcss.com/)
 
+> [!NOTE]
+> ### 🏛️ Portfolio Showcase & Engineering Proof-of-Skill
+> **AETHERIUS** was designed and engineered as a personal **portfolio project** demonstrating advanced **Frontend Engineering** capabilities (React 19, TypeScript, Tailwind CSS, procedural Web Audio API synthesis, custom dark fantasy aesthetic design, fluid micro-interactions, and interactive cartography), complemented by solid **Backend & Database architecture** (Express 5, Prisma ORM, SQLite, and security hardening).
+> 
+> **Notice:** This project is a non-commercial, technical proof-of-concept created exclusively for personal portfolio demonstration. It is not intended for commercial release or general public use.
+
 **AETHERIUS — The Infinite Living Archive** is a production-grade full-stack digital reading sanctuary, classical literature archive, and interactive celestial companion ecosystem designed with an **Obsidian Archive / Dark Fantasy Elegance** aesthetic.
 
 Built as a deterministic, zero-AI-dependency application for high-performance reading and archival preservation, Aetherius requires **no paid external AI APIs, no AI subscriptions, and no external generative services**.
@@ -68,6 +74,7 @@ Digital reading experiences are too often divided between sterile document viewe
 - **Sensory Immersion:** Reader themes crafted for deep reading sessions, procedural local soundscapes generated via the Web Audio API (rain, crackling hearth embers, celestial resonance), and fluid typography controls.
 - **Persistent Companionship:** An ancient mythical familiar (Phoenix, Raven, Falcon, Owl, Swallow) rendered in classical dark fantasy portraiture that accompanies your reading odyssey, tracking milestones and sharing philosophical reflections.
 - **Pure Deterministic Codebase:** Operates locally and reliably with zero generative AI tokens, zero hallucinations, and zero monthly API costs.
+- **Frontend & Engineering Showcase:** Serves as an interactive portfolio proof-of-skill demonstrating mastery of advanced frontend UI/UX engineering, complex state synchronization, Web Audio API synthesis, and clean full-stack architectural design.
 
 ---
 
