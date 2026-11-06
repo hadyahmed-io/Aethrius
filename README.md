@@ -382,29 +382,33 @@ VITE_API_URL=http://localhost:4002/api
 git clone https://github.com/hadyahmed-io/Aethrius.git
 cd Aethrius
 
-# Install server dependencies
-npm --prefix server install
-
-# Install client dependencies
-npm --prefix app install
+# Install all dependencies (Server + Frontend) in one command:
+npm run install:all
 ```
+*(Alternatively, you can install them individually: `npm --prefix server install` and `npm --prefix app install`)*
 
 ### Step 2: Database Initialization
 ```bash
-# Push Prisma schema to SQLite
-npm --prefix server run db:push
-
-# Generate Prisma Client
-npm --prefix server run db:generate
+# Initialize and push Prisma schema to SQLite
+npm run db:push
 
 # Seed canonical literature & foundational realms
-npm --prefix server run db:seed
+npm run db:seed
 ```
 
 ### Step 3: Start Development Servers
+
+#### Option A: Windows 1-Click Quickstart
+Simply double-click the included **`launch-aetherius.bat`** script in the root directory. It automatically initializes both the backend server (port 4002) and frontend (port 3002) and launches your browser at **`http://localhost:3002`**.
+
+#### Option B: Terminal Commands
+Run the servers in two terminal windows:
 ```bash
-# Run both Backend (Port 4002) and Frontend (Port 3002) concurrently:
-npm run dev
+# Terminal 1: Backend Server (Port 4002)
+npm run dev:server
+
+# Terminal 2: Frontend Client (Port 3002)
+npm run dev:app
 ```
 
 Open your browser at **`http://localhost:3002`**.
@@ -417,7 +421,7 @@ Aetherius includes automated integration tests verifying security headers, sessi
 
 ```bash
 # Run Backend Test Suite (10/10 automated tests)
-npm --prefix server test
+npm test
 
 # Run Backend TypeScript Verification
 npm --prefix server run typecheck
